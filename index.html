@@ -57,22 +57,44 @@ img{max-width:100%;display:block}
 /* ============ Scroll progress ============ */
 .progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:200;will-change:transform}
 
-/* ============ Top bar ============ */
+/* ============ Top bar (smooth appear & disappear) ============ */
 .topbar{
   position:fixed;top:0;left:0;right:0;z-index:110;
   background:var(--bg-glass);
   backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border);
   box-shadow:var(--bar-shadow);
-  opacity:1;transform:translate3d(0,0,0);
+  opacity:1;visibility:visible;
+  transform:translate3d(0,0,0);
   will-change:transform,opacity;
-  transition:transform .65s var(--ease-out-expo),opacity .45s var(--ease-out-expo),box-shadow .5s ease,background .35s ease,border-color .35s ease;
+  transition:
+    transform .7s var(--ease-out-expo),
+    opacity .52s var(--ease-out-expo),
+    visibility 0s,
+    box-shadow .55s ease,
+    background .35s ease,
+    border-color .35s ease;
 }
 .topbar.hidden{
   transform:translate3d(0,-100%,0);
-  opacity:0;
+  opacity:0;visibility:hidden;
   box-shadow:none;
   pointer-events:none;
+  transition:
+    transform .58s var(--ease-out-expo),
+    opacity .4s ease,
+    visibility 0s linear .58s,
+    box-shadow .4s ease,
+    background .35s ease,
+    border-color .35s ease;
+}
+.topbar .bar{
+  opacity:1;transform:translate3d(0,0,0);
+  transition:opacity .45s var(--ease-out-expo) .08s,transform .55s var(--ease-out-expo) .06s;
+}
+.topbar.hidden .bar{
+  opacity:0;transform:translate3d(0,-10px,0);
+  transition:opacity .25s ease,transform .35s ease;
 }
 .topbar.menu-active{
   background:transparent;
@@ -194,45 +216,82 @@ img{max-width:100%;display:block}
 .stat-num .plus{color:var(--accent)}
 .stat-label{font-size:.62rem;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
 
-/* ============ Hero scroll-down arrow ============ */
+/* ============ Hero scroll-down button (appear/disappear + click dive) ============ */
 .scroll-cue{
   position:absolute;bottom:clamp(1.1rem,3vh,2rem);left:50%;
-  transform:translate3d(-50%,0,0);
+  transform:translate3d(-50%,0,0) scale(1);
+  opacity:1;visibility:visible;
   z-index:3;
-  display:inline-flex;flex-direction:column;align-items:center;gap:5px;
+  display:inline-flex;flex-direction:column;align-items:center;gap:6px;
   color:var(--muted);cursor:pointer;
-  transition:opacity .5s var(--ease-out-expo),transform .5s var(--ease-out-expo),color .25s ease;
+  will-change:transform,opacity;
+  transition:
+    opacity .6s var(--ease-out-expo),
+    transform .65s var(--ease-out-expo),
+    visibility 0s,
+    color .25s ease;
 }
 .scroll-cue-label{
   font-size:.6rem;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;opacity:.75;
+  transition:opacity .25s ease,transform .3s var(--ease-out-expo);
 }
 .scroll-cue-btn{
-  width:38px;height:38px;border-radius:50%;
+  position:relative;
+  width:42px;height:42px;border-radius:50%;
   border:1px solid var(--border-strong);
   background:var(--bg-glass);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   display:grid;place-items:center;
-  transition:border-color .25s ease,background .25s ease,transform .3s var(--ease-out-expo),box-shadow .3s ease;
+  overflow:hidden;
+  transition:border-color .25s ease,background .25s ease,transform .35s var(--ease-out-expo),box-shadow .35s ease;
+}
+.scroll-cue-btn::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none;
 }
 .scroll-cue-btn .material-symbols-rounded{
   font-size:20px;
-  animation:arrowFloat 2.1s cubic-bezier(.45,.05,.55,.95) infinite;
+  animation:arrowFloat 2.2s cubic-bezier(.45,.05,.55,.95) infinite;
 }
 .scroll-cue:hover{color:var(--accent)}
+.scroll-cue:hover .scroll-cue-label{opacity:1;transform:translateY(-1px)}
 .scroll-cue:hover .scroll-cue-btn{
   border-color:var(--accent);
   background:var(--accent-soft);
-  box-shadow:0 6px 20px var(--accent-soft);
-  transform:translateY(2px);
+  box-shadow:0 8px 24px var(--accent-soft);
+  transform:translateY(3px) scale(1.05);
 }
+.scroll-cue:active .scroll-cue-btn{transform:translateY(5px) scale(.94)}
+.scroll-cue.diving .scroll-cue-btn{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  color:var(--accent);
+}
+.scroll-cue.diving .scroll-cue-btn::after{animation:ringRipple .7s var(--ease-out-expo) forwards}
+.scroll-cue.diving .scroll-cue-btn .material-symbols-rounded{animation:arrowDive .72s var(--ease-out-expo) forwards}
 .scroll-cue.faded{
-  opacity:0;
-  transform:translate3d(-50%,12px,0);
+  opacity:0;visibility:hidden;
+  transform:translate3d(-50%,20px,0) scale(.86);
   pointer-events:none;
+  transition:
+    opacity .5s var(--ease-out-expo),
+    transform .55s var(--ease-out-expo),
+    visibility 0s linear .55s,
+    color .25s ease;
 }
 @keyframes arrowFloat{
-  0%,100%{transform:translateY(-2px);opacity:.7}
+  0%,100%{transform:translateY(-2px);opacity:.72}
   50%{transform:translateY(4px);opacity:1}
+}
+@keyframes arrowDive{
+  0%{transform:translateY(0);opacity:1}
+  42%{transform:translateY(24px);opacity:0}
+  43%{transform:translateY(-24px);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+@keyframes ringRipple{
+  0%{opacity:.75;transform:scale(.75)}
+  100%{opacity:0;transform:scale(1.45)}
 }
 
 /* ============ Section headers (results-meta pattern) ============ */
@@ -397,8 +456,11 @@ img{max-width:100%;display:block}
 .foot-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:4rem;padding-top:1.25rem;padding-bottom:1.5rem;border-top:1px solid var(--border);font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
 .foot-top{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;transition:color .2s,transform .25s var(--ease-out-expo)}
 .foot-top:hover{color:var(--accent);transform:translateY(-2px)}
+.foot-top .material-symbols-rounded{transition:transform .3s var(--ease-out-expo)}
+.foot-top:hover .material-symbols-rounded{transform:translateY(-2px)}
+.foot-top.launching .material-symbols-rounded{animation:arrowLaunch .72s var(--ease-out-expo)}
 
-/* ============ Back-to-top FAB ============ */
+/* ============ Back-to-top FAB (appear/disappear + click launch) ============ */
 .fab{
   position:fixed;right:1.4rem;bottom:1.4rem;
   width:46px;height:46px;border-radius:50%;
@@ -408,15 +470,27 @@ img{max-width:100%;display:block}
   color:var(--muted);
   display:grid;place-items:center;cursor:pointer;z-index:90;
   overflow:hidden;
-  opacity:0;visibility:hidden;
-  transform:translate3d(0,18px,0) scale(.84);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transform:translate3d(0,24px,0) scale(.8);
   will-change:transform,opacity;
-  transition:opacity .45s var(--ease-out-expo),transform .5s var(--ease-out-expo),visibility 0s linear .5s,border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
+  transition:
+    opacity .45s var(--ease-out-expo),
+    transform .52s var(--ease-out-expo),
+    visibility 0s linear .52s,
+    border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
+}
+.fab::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none;
 }
 .fab.show{
-  opacity:1;visibility:visible;
+  opacity:1;visibility:visible;pointer-events:auto;
   transform:translate3d(0,0,0) scale(1);
-  transition:opacity .45s var(--ease-out-expo),transform .55s var(--ease-out-expo),visibility 0s,border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
+  transition:
+    opacity .5s var(--ease-out-expo),
+    transform .6s var(--ease-out-expo),
+    visibility 0s,
+    border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
 }
 .fab:hover{
   border-color:var(--accent);color:var(--accent);
@@ -427,11 +501,13 @@ img{max-width:100%;display:block}
 .fab:active{transform:translate3d(0,0,0) scale(.94)}
 .fab .material-symbols-rounded{font-size:20px;transition:transform .3s var(--ease-out-expo)}
 .fab:hover .material-symbols-rounded{transform:translateY(-2px)}
-.fab.launching .material-symbols-rounded{animation:arrowLaunch .65s var(--ease-out-expo)}
+.fab.launching{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.fab.launching::after{animation:ringRipple .7s var(--ease-out-expo) forwards}
+.fab.launching .material-symbols-rounded{animation:arrowLaunch .72s var(--ease-out-expo) forwards}
 @keyframes arrowLaunch{
   0%{transform:translateY(0);opacity:1}
-  40%{transform:translateY(-22px);opacity:0}
-  41%{transform:translateY(22px);opacity:0}
+  42%{transform:translateY(-24px);opacity:0}
+  43%{transform:translateY(24px);opacity:0}
   100%{transform:translateY(0);opacity:1}
 }
 
@@ -770,31 +846,35 @@ function smoothScrollTo(targetY,duration){
   var startY=window.pageYOffset||document.documentElement.scrollTop;
   var dist=dest-startY;
   if(Math.abs(dist)<2){window.scrollTo(0,dest);return}
-  var dur=duration||Math.min(1100,Math.max(520,Math.abs(dist)*0.48));
+  var dur=duration||Math.min(1300,Math.max(780,Math.abs(dist)*0.45));
   var startTime=null;
-  function easeInOutQuart(t){return t<0.5?8*t*t*t*t:1-Math.pow(-2*t+2,4)/2}
+  function easeNatural(t){
+    var cubic=t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    var quint=t<0.5?16*t*t*t*t*t:1-Math.pow(-2*t+2,5)/2;
+    return 0.5*cubic+0.5*quint;
+  }
   function step(now){
     if(startTime===null)startTime=now;
     var elapsed=now-startTime;
     var t=Math.min(1,elapsed/dur);
-    window.scrollTo(0,startY+dist*easeInOutQuart(t));
+    window.scrollTo(0,startY+dist*easeNatural(t));
     if(t<1){scrollAnimId=requestAnimationFrame(step)}else{scrollAnimId=null}
   }
   scrollAnimId=requestAnimationFrame(step);
 }
-['wheel','touchstart','keydown'].forEach(function(evt){
+['wheel','touchmove','keydown'].forEach(function(evt){
   window.addEventListener(evt,function(e){
     if(evt==='keydown'&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].indexOf(e.key)===-1)return;
     stopSmoothScroll();
   },{passive:true});
 });
 
-function scrollToSelector(hash){
-  if(!hash||hash==='#home'){smoothScrollTo(0);return}
+function scrollToSelector(hash,duration){
+  if(!hash||hash==='#home'){smoothScrollTo(0,duration);return}
   var target=$(hash);
   if(!target)return;
   var y=target.getBoundingClientRect().top+(window.pageYOffset||document.documentElement.scrollTop)-72;
-  smoothScrollTo(y);
+  smoothScrollTo(y,duration);
 }
 
 /* ─── Theme (Lumen mechanism, persisted) ─── */
@@ -837,9 +917,24 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&mobPanel.classList.contains('open'))setMenu(false);
 });
 
+/* ─── Scroll-down button click transition + smooth glide ─── */
+var scrollCue=$('#scrollCue');
+if(scrollCue){
+  scrollCue.addEventListener('click',function(e){
+    e.preventDefault();
+    if(!reduced){
+      scrollCue.classList.remove('diving');
+      void scrollCue.offsetWidth;
+      scrollCue.classList.add('diving');
+      setTimeout(function(){scrollCue.classList.remove('diving')},750);
+    }
+    scrollToSelector('#about',950);
+  });
+}
+
 /* Smooth anchor navigation across the page */
 $$('a[href^="#"]').forEach(function(a){
-  if(a.closest('.mob-panel'))return;
+  if(a.closest('.mob-panel')||a===scrollCue)return;
   a.addEventListener('click',function(e){
     var href=a.getAttribute('href');
     if(href&&href.length>1){
@@ -850,10 +945,11 @@ $$('a[href^="#"]').forEach(function(a){
 });
 
 /* ─── Progress bar + topbar + scrollspy + FAB + hero arrow ─── */
-var progress=$('#progress'),fab=$('#fab'),scrollCue=$('#scrollCue');
+var progress=$('#progress'),fab=$('#fab');
 var secs=$$('main section[id], footer[id]');
 var navAs=$$('.nav-links a');
 var scrollTicking=false;
+var barVisible=false;
 
 function updateOnScroll(){
   scrollTicking=false;
@@ -862,10 +958,15 @@ function updateOnScroll(){
   var max=h.scrollHeight-h.clientHeight;
   var menuOpen=mobPanel.classList.contains('open');
 
-  topbar.classList.toggle('hidden',y<24&&!menuOpen);
+  /* Hysteresis prevents flicker at the top edge */
+  if(menuOpen){barVisible=true}
+  else if(y>40){barVisible=true}
+  else if(y<20){barVisible=false}
+  topbar.classList.toggle('hidden',!barVisible);
+
   progress.style.transform='scaleX('+(max>0?(y/max):0)+')';
-  fab.classList.toggle('show',y>520&&!menuOpen);
-  if(scrollCue)scrollCue.classList.toggle('faded',y>70);
+  fab.classList.toggle('show',y>320&&!menuOpen);
+  if(scrollCue)scrollCue.classList.toggle('faded',y>50);
 
   var cur='home';
   secs.forEach(function(s){if(y>=s.offsetTop-160)cur=s.id});
@@ -940,18 +1041,19 @@ document.addEventListener('keydown',function(e){
   if(e.key==='Escape'&&document.activeElement===input){input.value='';query='';applyFilter();input.blur()}
 });
 
-/* ─── Back to top with launch animation ─── */
-function toTop(fromFab){
-  if(fromFab&&!reduced){
-    fab.classList.remove('launching');
-    void fab.offsetWidth;
-    fab.classList.add('launching');
-    setTimeout(function(){fab.classList.remove('launching')},680);
+/* ─── Back to top with smooth launch transition ─── */
+var toTopBtn=$('#toTop');
+function toTop(btn){
+  if(btn&&!reduced){
+    btn.classList.remove('launching');
+    void btn.offsetWidth;
+    btn.classList.add('launching');
+    setTimeout(function(){btn.classList.remove('launching')},750);
   }
-  smoothScrollTo(0,880);
+  smoothScrollTo(0);
 }
-fab.addEventListener('click',function(){toTop(true)});
-$('#toTop').addEventListener('click',function(){toTop(false)});
+fab.addEventListener('click',function(){toTop(fab)});
+toTopBtn.addEventListener('click',function(){toTop(toTopBtn)});
 
 /* ─── GitHub contribution calendar (realtime) ─── */
 var USER='infrabrew';
