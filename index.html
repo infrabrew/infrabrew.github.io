@@ -87,7 +87,7 @@ img{max-width:100%;display:block}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 30%;z-index:1}
 .status-dot{position:absolute;bottom:4px;right:4px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);z-index:2;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(5,53,224,.35)}50%{box-shadow:0 0 0 7px rgba(5,53,224,0)}}
-.eyebrow{font-size:.68rem;font-weight:500;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.eyebrow{font-size:clamp(.78rem,.72rem + .3vw,.9rem);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px}
 .eyebrow::before,.eyebrow::after{content:"";width:20px;height:1px;background:var(--accent);opacity:.5}
 .hero h1{font-size:clamp(2.7rem,7vw,4.3rem);font-weight:700;letter-spacing:-3px;line-height:1.04}
 .hero h1 .hl{background:linear-gradient(135deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -119,7 +119,7 @@ img{max-width:100%;display:block}
 .sec{padding:clamp(3.5rem,8vh,5.5rem) 0}
 .sec-meta{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .sec-meta::before{content:"";width:32px;height:2px;background:var(--accent);border-radius:var(--pill);flex-shrink:0}
-.sec-meta .label{font-size:.65rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.sec-meta .label{font-size:clamp(.74rem,.68rem + .3vw,.86rem);font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
 .sec-meta .count{margin-left:auto;font-size:.72rem;color:var(--muted);text-align:right}
 .sec-meta .count b{color:var(--accent);font-weight:600}
 .sec-title{font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:700;letter-spacing:-1.5px;line-height:1.12}
@@ -201,23 +201,62 @@ img{max-width:100%;display:block}
 .cred-entry h3{font-size:.95rem;font-weight:600;letter-spacing:-.2px}
 .cred-entry p{font-size:.8rem;color:var(--muted);margin-top:1px}
 
-/* ============ GitHub feed ============ */
-.gh-feed{margin-top:2.25rem;display:flex;flex-direction:column;border-top:1px solid var(--border)}
-.gh-loading{text-align:center;padding:3.5rem 0;color:var(--muted);font-size:.9rem}
+/* ============ Contribution calendar ============ */
+.cal-wrap{margin-top:2.25rem}
+.cal-toolbar{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:1.4rem}
+.cal-live{display:inline-flex;align-items:center;gap:8px;font-size:.68rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+.cal-ranges{display:flex;gap:4px;margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--pill);padding:4px}
+.range-btn{border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:1px;padding:6px 15px;border-radius:var(--pill);cursor:pointer;transition:color .2s,background .2s}
+.range-btn:hover{color:var(--text)}
+.range-btn.active{background:var(--accent);color:#fff}
+.cal-refresh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:8px 15px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s}
+.cal-refresh:hover{color:var(--accent);border-color:var(--accent)}
+.cal-refresh .material-symbols-rounded{font-size:15px}
+.cal-refresh.spinning .material-symbols-rounded{animation:ghSpin .8s linear infinite}
+.gh-loading{text-align:center;padding:3rem 0;color:var(--muted);font-size:.9rem}
 .spin{display:inline-block;width:22px;height:22px;border:2.5px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:ghSpin .7s linear infinite;margin-bottom:.7rem}
 @keyframes ghSpin{to{transform:rotate(360deg)}}
-.gh-event{display:flex;gap:14px;padding:1rem .75rem;border-bottom:1px solid var(--border);transition:background .2s,padding-left .25s;animation:rowIn .4s ease both}
-.gh-event:hover{background:var(--surface);padding-left:1.1rem}
-.gh-icon{flex-shrink:0;width:38px;height:38px;border-radius:var(--radius-md);background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
-.gh-icon .material-symbols-rounded{font-size:19px}
-.gh-body{flex:1;min-width:0}
-.gh-title{font-size:.9rem;font-weight:500;line-height:1.5}
-.gh-title a{color:var(--accent);font-weight:600;transition:opacity .2s}
-.gh-title a:hover{opacity:.7;text-decoration:underline}
-.gh-meta{font-size:.7rem;color:var(--muted);letter-spacing:.4px;margin-top:2px;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
-.gh-commits{margin-top:.55rem;padding-left:.9rem;border-left:2px solid var(--border-strong)}
-.gh-commit{font-size:.8rem;color:var(--muted);padding:2px 0;line-height:1.5}
-.gh-commit code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.68rem;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:4px;margin-right:6px}
+.cal-scroll{overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
+.cal-grid{--cs:12px;--cg:3px;display:flex;gap:10px;width:max-content;margin:0 auto}
+.cal-axis{display:grid;grid-template-rows:repeat(7,var(--cs));gap:var(--cg);padding-top:22px}
+.cal-axis span{font-size:.58rem;font-weight:500;letter-spacing:.5px;color:var(--muted);line-height:var(--cs)}
+.cal-main{display:flex;flex-direction:column;gap:6px}
+.cal-months{display:grid;height:16px;gap:var(--cg)}
+.cal-months span{font-size:.62rem;font-weight:500;letter-spacing:.5px;color:var(--muted);white-space:nowrap}
+.cal-cells{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--cs));gap:var(--cg)}
+.cal-cell{width:var(--cs);height:var(--cs);border-radius:3px;background:var(--surface-2)}
+.cal-cell.future{background:transparent;pointer-events:none}
+.cal-cell[data-n="1"]{background:rgba(5,53,224,.28)}
+.cal-cell[data-n="2"]{background:rgba(5,53,224,.52)}
+.cal-cell[data-n="3"]{background:rgba(5,53,224,.78)}
+.cal-cell[data-n="4"]{background:#0535e0}
+.cal-cell.has{cursor:pointer;transition:box-shadow .15s}
+.cal-cell.has:hover{box-shadow:0 0 0 1.5px var(--text)}
+.cal-cell.sel{box-shadow:0 0 0 2px var(--text)}
+.cal-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.2rem}
+.cal-summary{font-size:.78rem;color:var(--muted)}
+.cal-summary b{color:var(--text);font-weight:600}
+.cal-legend{display:flex;align-items:center;gap:4px;font-size:.6rem;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.cal-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.cal-legend .l0{background:var(--surface-2)}.cal-legend .l1{background:rgba(5,53,224,.28)}.cal-legend .l2{background:rgba(5,53,224,.52)}.cal-legend .l3{background:rgba(5,53,224,.78)}.cal-legend .l4{background:#0535e0}
+.cal-tip{position:fixed;z-index:300;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:6px 11px;font-size:.72rem;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease;white-space:nowrap}
+.cal-tip.show{opacity:1;transform:translateY(0)}
+.cal-tip b{color:var(--accent);font-weight:700}
+.cal-detail{margin-top:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.4rem;animation:rowIn .3s ease both}
+.cal-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.cal-detail-head h3{font-size:1.02rem;font-weight:600;letter-spacing:-.2px}
+.cal-detail-head p{font-size:.72rem;color:var(--muted);margin-top:2px}
+.cal-close{border:none;background:transparent;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;transition:color .2s,background .2s}
+.cal-close:hover{color:var(--text);background:var(--accent-soft)}
+.cal-close .material-symbols-rounded{font-size:16px}
+.cal-items{border-top:1px solid var(--border)}
+.cal-item{display:flex;gap:12px;align-items:flex-start;padding:.75rem .25rem;border-bottom:1px solid var(--border)}
+.cal-item:last-child{border-bottom:none}
+.cal-item .material-symbols-rounded{color:var(--accent);font-size:17px;margin-top:2px;flex-shrink:0}
+.cal-item p{font-size:.86rem;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
+.ci-meta{font-size:.68rem;color:var(--muted);margin-top:2px}
+.ci-meta a{color:var(--accent);font-weight:600}
 .gh-empty{text-align:center;padding:3.5rem 1rem;color:var(--muted)}
 .gh-empty .material-symbols-rounded{font-size:2rem;display:block;margin-bottom:.6rem;opacity:.5}
 .retry-btn{margin-top:1rem;padding:9px 22px;border-radius:var(--pill);border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer;font-size:.8rem;font-weight:600;transition:all .25s}
@@ -270,7 +309,7 @@ img{max-width:100%;display:block}
   .xp-row:hover{padding-left:.7rem}
   .search-bar-wrap{height:50px;padding:0 6px 0 14px}
   .kbd-hint{display:none}
-  .gh-event{padding:.9rem .3rem}
+  .cal-ranges{margin-left:0}
   .cred-card{padding:.4rem 1.1rem}
   .foot-bar{justify-content:center;text-align:center}
 }
@@ -477,8 +516,34 @@ img{max-width:100%;display:block}
   <div class="wrap">
     <div class="sec-meta reveal"><span class="label">05 — Activity</span><a class="count" href="https://github.com/infrabrew" target="_blank" rel="noopener">github.com/infrabrew ↗</a></div>
     <h2 class="sec-title reveal">GitHub Contributions</h2>
-    <p class="sec-sub reveal">Live feed from public repositories — always building, always shipping.</p>
-    <div id="ghFeed" class="gh-feed"><div class="gh-loading"><span class="spin"></span><br>Loading latest activity…</div></div>
+    <p class="sec-sub reveal">Realtime contribution calendar pulled from public GitHub activity — hover a square for details, click one to see that day's commits.</p>
+    <div class="cal-wrap reveal" style="--d:.1s">
+      <div class="cal-toolbar">
+        <span class="cal-live" id="calLive"><span class="live-dot"></span>Live · updated <span id="ghUpdated">—</span></span>
+        <div class="cal-ranges" role="group" aria-label="Time range">
+          <button class="range-btn active" data-range="1y">1Y</button>
+          <button class="range-btn" data-range="3y">3Y</button>
+          <button class="range-btn" data-range="6y">6Y</button>
+          <button class="range-btn" data-range="all">All</button>
+        </div>
+        <button class="cal-refresh" id="ghRefresh"><span class="material-symbols-rounded">refresh</span>Refresh</button>
+      </div>
+      <div id="calState" class="gh-loading"><span class="spin"></span><br>Loading contribution history…</div>
+      <div class="cal-scroll" id="calScroll" hidden>
+        <div class="cal-grid">
+          <div class="cal-axis" id="calAxis"></div>
+          <div class="cal-main">
+            <div class="cal-months" id="calMonths"></div>
+            <div class="cal-cells" id="calCells"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cal-foot" id="calFoot" hidden>
+        <div class="cal-summary" id="calSummary"></div>
+        <div class="cal-legend">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div>
+      </div>
+      <div class="cal-detail" id="calDetail" hidden></div>
+    </div>
   </div>
 </section>
 
@@ -512,6 +577,8 @@ img{max-width:100%;display:block}
     </div>
   </div>
 </footer>
+
+<div class="cal-tip" id="calTip" aria-hidden="true"></div>
 
 <button class="fab" id="fab" aria-label="Back to top"><span class="material-symbols-rounded">arrow_upward</span></button>
 
@@ -618,40 +685,184 @@ function toTop(){scrollTo({top:0,behavior:reduced?'auto':'smooth'})}
 fab.addEventListener('click',toTop);
 $('#toTop').addEventListener('click',toTop);
 
-/* ─── GitHub live feed ─── */
-var feed=$('#ghFeed'),USER='infrabrew',MAX=10;
-var typeMap={PushEvent:{icon:'commit',verb:'Pushed to'},CreateEvent:{icon:'add_circle',verb:'Created'},DeleteEvent:{icon:'remove_circle',verb:'Deleted'},PullRequestEvent:{icon:'merge',verb:'PR on'},IssuesEvent:{icon:'bug_report',verb:'Issue on'},IssueCommentEvent:{icon:'chat',verb:'Commented on'},WatchEvent:{icon:'star',verb:'Starred'},ForkEvent:{icon:'fork_right',verb:'Forked'},ReleaseEvent:{icon:'new_releases',verb:'Released on'},PublicEvent:{icon:'public',verb:'Made public'}};
+/* ─── GitHub contribution calendar (realtime) ─── */
+var USER='infrabrew';
+var calState=$('#calState'),calScroll=$('#calScroll'),calFoot=$('#calFoot');
+var calMonths=$('#calMonths'),calCells=$('#calCells'),calAxis=$('#calAxis');
+var calSummary=$('#calSummary'),calDetail=$('#calDetail'),calTip=$('#calTip'),calLive=$('#calLive');
+var days={},seenSha={},range='1y',selKey=null,lastUpdated=0,autoTimer=null;
+
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function ago(d){var m=Math.floor((Date.now()-new Date(d))/6e4);if(m<1)return'just now';if(m<60)return m+'m ago';var h=Math.floor(m/60);if(h<24)return h+'h ago';var dy=Math.floor(h/24);return dy<30?dy+'d ago':Math.floor(dy/30)+'mo ago'}
-function render(ev,i){
-  var info=Object.assign({icon:'code',verb:ev.type.replace('Event','')},typeMap[ev.type]||{});
-  var repo=ev.repo.name,url='https://github.com/'+repo,t=ago(ev.created_at),extra='';
-  if(ev.type==='PushEvent'&&ev.payload.commits&&ev.payload.commits.length){
-    var cc=ev.payload.commits.slice(0,3);
-    extra='<div class="gh-commits">'+cc.map(function(c){return '<div class="gh-commit"><code>'+esc(c.sha.slice(0,7))+'</code>'+esc(c.message.split('\n')[0])+'</div>'}).join('')+(ev.payload.commits.length>3?'<div class="gh-commit" style="opacity:.6">+'+(ev.payload.commits.length-3)+' more</div>':'')+'</div>';
-  }
-  if(ev.type==='CreateEvent'){var r=ev.payload.ref_type,n=ev.payload.ref||'';info.verb='Created '+(r==='repository'?'repo':r)+(n?' <strong>'+esc(n)+'</strong> in':' for')}
-  if(ev.type==='PullRequestEvent'&&ev.payload.pull_request){var a=ev.payload.action;info.verb=a.charAt(0).toUpperCase()+a.slice(1)+' PR on'}
-  var badge='';if(ev.type==='PushEvent'&&ev.payload.size)badge='<span style="opacity:.4">·</span> '+ev.payload.size+' commit'+(ev.payload.size>1?'s':'');
-  return '<div class="gh-event" style="animation-delay:'+(i*50)+'ms"><div class="gh-icon"><span class="material-symbols-rounded">'+info.icon+'</span></div><div class="gh-body"><div class="gh-title">'+info.verb+' <a href="'+url+'" target="_blank" rel="noopener">'+esc(repo.split('/')[1])+'</a></div><div class="gh-meta"><span>'+t+'</span>'+badge+'</div>'+extra+'</div></div>';
-}
-function attempt(url,tries,delay){
-  tries=tries||2;delay=delay||1500;
-  function one(i){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).catch(function(e){if(i>=tries)throw e;return new Promise(function(res){setTimeout(function(){res(one(i+1))},delay)})})}
-  return one(0);
-}
-function load(){
-  feed.innerHTML='<div class="gh-loading"><span class="spin"></span><br>Loading latest activity…</div>';
-  attempt('https://api.github.com/users/'+USER+'/events/public?per_page=30').then(function(evts){
-    var list=evts.filter(function(e){return typeMap[e.type]}).slice(0,MAX);
-    if(!list.length){feed.innerHTML='<div class="gh-empty"><span class="material-symbols-rounded">code_off</span>No recent public activity</div>'}
-    else{feed.innerHTML=list.map(render).join('')}
-  }).catch(function(){
-    feed.innerHTML='<div class="gh-empty"><span class="material-symbols-rounded">cloud_off</span>Unable to load activity<br><button class="retry-btn" onclick="window.__retryGH()">Retry</button><br><a href="https://github.com/'+USER+'" target="_blank" rel="noopener" style="color:var(--muted);font-size:.78rem;margin-top:.6rem;display:inline-block">or visit the profile →</a></div>';
+function pkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fromKey(k){var p=k.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function niceDate(d){return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'})}
+function agoShort(ms){var s=Math.floor(ms/1000);if(s<10)return'just now';if(s<60)return s+'s ago';var m=Math.floor(s/60);return m<60?m+'m ago':Math.floor(m/60)+'h ago'}
+function api(url){
+  return fetch(url,{headers:{'Accept':'application/vnd.github+json'}}).then(function(r){
+    if(r.status===403||r.status===429){var e=new Error('GitHub API rate limit reached');e.rate=true;throw e}
+    if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
   });
 }
-window.__retryGH=load;
-load();
+function addDay(key,type,text,repo,url){
+  var d=days[key]||(days[key]={n:0,items:[]});
+  d.n++;if(d.items.length<60)d.items.push({type:type,text:text,repo:repo||'',url:url||''});
+}
+function mergeCommits(list,repo){
+  (list||[]).forEach(function(c){
+    var sha=c.sha||'';if(sha&&seenSha[sha])return;if(sha)seenSha[sha]=1;
+    var dt=c.commit&&c.commit.author&&c.commit.author.date;if(!dt)return;
+    addDay(pkey(new Date(dt)),'commit',String(c.commit.message||'(no message)').split('\n')[0],repo,sha?'https://github.com/'+USER+'/'+repo+'/commit/'+sha.slice(0,7):'');
+  });
+}
+function loadHistory(){
+  return api('https://api.github.com/users/'+USER+'/repos?per_page=100&sort=pushed&direction=desc').then(function(repos){
+    repos=repos||[];var top=repos.filter(function(r){return!r.fork});if(!top.length)top=repos;top=top.slice(0,8);
+    return Promise.all(top.map(function(r){
+      return api('https://api.github.com/repos/'+USER+'/'+r.name+'/commits?per_page=100').then(function(cs){mergeCommits(cs,r.name)}).catch(function(){});
+    }));
+  });
+}
+function loadLive(){
+  return api('https://api.github.com/users/'+USER+'/events/public?per_page=30').then(function(evts){
+    (evts||[]).forEach(function(ev){
+      var key=pkey(new Date(ev.created_at)),repo=ev.repo?ev.repo.name:'';
+      if(ev.type==='PushEvent'){
+        (ev.payload.commits||[]).forEach(function(c){
+          var sha=c.sha;if(sha&&seenSha[sha])return;seenSha[sha]=1;
+          addDay(key,'commit',String(c.message||'').split('\n')[0],repo,sha?'https://github.com/'+USER+'/'+repo+'/commit/'+sha.slice(0,7):'');
+        });
+      }else if(ev.type==='PullRequestEvent'){
+        addDay(key,'pr',(ev.payload.pull_request?ev.payload.pull_request.title:'PR')+' · '+(ev.payload.action||'opened'),repo,'https://github.com/'+USER+'/'+repo);
+      }else if(ev.type==='IssuesEvent'){
+        addDay(key,'issue',(ev.payload.issue?ev.payload.issue.title:'Issue')+' · '+(ev.payload.action||'opened'),repo,'https://github.com/'+USER+'/'+repo);
+      }else if(ev.type==='IssueCommentEvent'){
+        addDay(key,'comment','Commented on '+repo,repo,'https://github.com/'+USER+'/'+repo);
+      }else if(ev.type==='CreateEvent'){
+        addDay(key,'create','Created '+(ev.payload.ref_type||'repository')+(ev.payload.ref?' “'+ev.payload.ref+'”':''),repo,'https://github.com/'+USER+'/'+repo);
+      }else if(ev.type==='WatchEvent'){
+        addDay(key,'star','Starred '+repo,repo,'https://github.com/'+USER+'/'+repo);
+      }else if(ev.type==='ForkEvent'){
+        addDay(key,'fork','Forked '+repo,repo,'https://github.com/'+USER+'/'+repo);
+      }
+    });
+  });
+}
+function level(n){return n<=0?0:n<=2?1:n<=5?2:n<=9?3:4}
+
+function render(){
+  var today=new Date();today.setHours(0,0,0,0);
+  var thisSun=new Date(today);thisSun.setDate(thisSun.getDate()-thisSun.getDay());
+  var weeks;
+  if(range==='1y')weeks=53;else if(range==='3y')weeks=156;else if(range==='6y')weeks=312;
+  else{
+    var earliest=null;for(var k in days){if(!earliest||k<earliest)earliest=k}
+    var startRef=earliest?fromKey(earliest):new Date(thisSun);startRef.setDate(startRef.getDate()-startRef.getDay());
+    weeks=Math.max(53,Math.ceil((thisSun-startRef)/6048e5)+1);if(weeks>416)weeks=416;
+  }
+  var start=new Date(thisSun);start.setDate(start.getDate()-(weeks-1)*7);
+
+  var mh='',prevM=-1;
+  for(var w=0;w<weeks;w++){
+    var ws=new Date(start);ws.setDate(ws.getDate()+w*7);var m=ws.getMonth();
+    if(m!==prevM){mh+='<span style="grid-column-start:'+(w+1)+'">'+ws.toLocaleDateString('en-US',{month:'short'})+'</span>';prevM=m}
+  }
+  calMonths.innerHTML=mh;calMonths.style.gridTemplateColumns='repeat('+weeks+',var(--cs))';
+
+  var ch='',d=new Date(start);
+  for(var i=0;i<weeks*7;i++){
+    var future=d>today,key=pkey(d),n=days[key]?days[key].n:0,lv=future?0:level(n);
+    ch+='<div class="cal-cell'+(future?' future':'')+(lv?' has':'')+(key===selKey?' sel':'')+'" data-date="'+key+'" data-n="'+lv+'"></div>';
+    d.setDate(d.getDate()+1);
+  }
+  calCells.innerHTML=ch;
+
+  var total=0,active=0,streak=0,cur=0,bestN=0,bestK='';
+  for(var s=new Date(start);s<=today;s.setDate(s.getDate()+1)){
+    var v=days[pkey(s)];
+    if(v){total+=v.n;active++;cur++;if(cur>streak)streak=cur;if(v.n>bestN){bestN=v.n;bestK=pkey(s)}}else cur=0;
+  }
+  calSummary.innerHTML='<b>'+total+'</b> contributions · <b>'+active+'</b> active days · longest streak <b>'+streak+'</b>'+(bestK?' · best day <b>'+bestN+'</b> ('+niceDate(fromKey(bestK))+')':'');
+
+  calState.hidden=true;calScroll.hidden=false;calFoot.hidden=false;
+}
+
+var typeIcon={commit:'commit',pr:'merge',issue:'bug_report',comment:'chat_bubble',create:'add_circle',star:'star',fork:'fork_right'};
+function renderDetail(key){
+  var d=days[key];if(!d){calDetail.hidden=true;return}
+  var items=d.items.slice(0,14).map(function(it){
+    return '<div class="cal-item"><span class="material-symbols-rounded">'+(typeIcon[it.type]||'bolt')+'</span><div><p>'+esc(it.text)+'</p>'+(it.repo?'<div class="ci-meta">'+esc(it.repo)+(it.url?' · <a href="'+it.url+'" target="_blank" rel="noopener">view ↗</a>':'')+'</div>':'')+'</div></div>';
+  }).join('');
+  calDetail.innerHTML='<div class="cal-detail-head"><div><h3>'+niceDate(fromKey(key))+'</h3><p>'+d.n+' contribution'+(d.n===1?'':'s')+(d.items.length>14?' · showing first 14':'')+'</p></div><button class="cal-close" id="calClose" aria-label="Close"><span class="material-symbols-rounded">close</span></button></div><div class="cal-items">'+items+'</div>';
+  calDetail.hidden=false;
+  $('#calClose').addEventListener('click',function(){clearSel()});
+}
+function clearSel(){
+  selKey=null;var s=calCells.querySelector('.sel');if(s)s.classList.remove('sel');
+  calDetail.hidden=true;
+}
+calAxis.innerHTML=['','Mon','','Wed','','Fri',''].map(function(t){return'<span>'+t+'</span>'}).join('');
+
+calCells.addEventListener('mousemove',function(e){
+  var c=e.target.closest?e.target.closest('.cal-cell'):null;if(!c||c.classList.contains('future')){calTip.classList.remove('show');return}
+  var key=c.dataset.date,d=days[key];
+  calTip.innerHTML=d?'<b>'+d.n+'</b> contribution'+(d.n===1?'':'s')+' · '+niceDate(fromKey(key)):'No activity · '+niceDate(fromKey(key));
+  var x=e.clientX+14,y=e.clientY-40;
+  if(x+calTip.offsetWidth>window.innerWidth-8)x=e.clientX-calTip.offsetWidth-12;
+  calTip.style.left=x+'px';calTip.style.top=y+'px';calTip.classList.add('show');
+});
+calCells.addEventListener('mouseleave',function(){calTip.classList.remove('show')});
+calCells.addEventListener('click',function(e){
+  var c=e.target.closest?e.target.closest('.cal-cell'):null;if(!c||!c.dataset.n)return;
+  var key=c.dataset.date;
+  if(selKey===key){clearSel();return}
+  clearSel();selKey=key;c.classList.add('sel');renderDetail(key);
+});
+
+$$('.range-btn').forEach(function(b){b.addEventListener('click',function(){
+  $$('.range-btn').forEach(function(x){x.classList.remove('active')});
+  b.classList.add('active');range=b.dataset.range;clearSel();render();
+})});
+
+var refreshBtn=$('#ghRefresh');
+refreshBtn.addEventListener('click',function(){
+  refreshBtn.classList.add('spinning');
+  days={};seenSha={};lastUpdated=0;
+  Promise.all([loadHistory(),loadLive()]).then(function(){
+    lastUpdated=Date.now();render();syncUpdated();
+  }).catch(function(err){handleErr(err)}).then(function(){refreshBtn.classList.remove('spinning')});
+});
+
+function syncUpdated(){var u=$('#ghUpdated');if(u)u.textContent=lastUpdated?agoShort(Date.now()-lastUpdated):'—'}
+setInterval(syncUpdated,10000);
+
+function startAuto(){
+  if(autoTimer)return;
+  autoTimer=setInterval(function(){
+    loadLive().then(function(){lastUpdated=Date.now();render();syncUpdated()}).catch(function(err){if(err&&err.rate)stopAuto()});
+  },90000);
+}
+function stopAuto(){
+  if(autoTimer){clearInterval(autoTimer);autoTimer=null}
+  calLive.innerHTML='<span class="live-dot" style="opacity:.35"></span>Paused · API rate limit';
+}
+function handleErr(err){
+  calState.hidden=false;calScroll.hidden=true;calFoot.hidden=true;
+  if(err&&err.rate){stopAuto();
+    calState.innerHTML='<span class="material-symbols-rounded" style="font-size:1.7rem;display:block;margin-bottom:.6rem;opacity:.5">cloud_off</span>GitHub API rate limit reached — the calendar resumes when it resets.<br><button class="retry-btn" onclick="window.__retryGH()">Retry now</button>';
+  }else{
+    calState.innerHTML='<span class="material-symbols-rounded" style="font-size:1.7rem;display:block;margin-bottom:.6rem;opacity:.5">cloud_off</span>Couldn\'t load contributions.<br><button class="retry-btn" onclick="window.__retryGH()">Retry</button><br><a href="https://github.com/'+USER+'" target="_blank" rel="noopener" style="color:var(--muted);font-size:.78rem;margin-top:.6rem;display:inline-block">or visit the profile →</a>';
+  }
+}
+function boot(){
+  calState.hidden=false;calScroll.hidden=true;calFoot.hidden=true;
+  calState.innerHTML='<span class="spin"></span><br>Loading contribution history…';
+  days={};seenSha={};
+  Promise.all([loadHistory(),loadLive()]).then(function(){
+    lastUpdated=Date.now();render();syncUpdated();startAuto();
+  }).catch(handleErr);
+}
+window.__retryGH=boot;
+boot();
 
 })();
 </script>
