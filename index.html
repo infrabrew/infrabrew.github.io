@@ -50,7 +50,8 @@ img{max-width:100%;display:block}
 .progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:200}
 
 /* ============ Top bar ============ */
-.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);transition:background .3s}
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);transition:transform .45s cubic-bezier(.22,1,.36,1),margin-bottom .45s cubic-bezier(.22,1,.36,1),background .3s}
+.topbar.hidden{transform:translateY(-100%);margin-bottom:-64px;pointer-events:none}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;letter-spacing:-.3px}
 .logo-mark{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-size:.9rem;flex-shrink:0}
@@ -74,8 +75,13 @@ img{max-width:100%;display:block}
 
 /* ============ Hero ============ */
 .hero{position:relative;padding:clamp(4rem,9vh,6.5rem) 0 clamp(3rem,7vh,5rem);text-align:center;overflow:hidden}
-.hero::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:640px;height:320px;border-radius:50%;background:radial-gradient(ellipse,var(--accent-soft),transparent 70%);pointer-events:none}
-.hero-inner{position:relative;display:flex;flex-direction:column;align-items:center}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:saturate(.75) brightness(.6);opacity:.45;transition:filter .5s ease,opacity .5s ease}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,8,12,.4) 0%,rgba(6,8,12,.08) 45%,var(--bg) 96%)}
+[data-theme="light"] .hero-bg img{filter:saturate(.5) brightness(1.18);opacity:.3}
+[data-theme="light"] .hero-bg::after{background:linear-gradient(180deg,rgba(250,251,252,.45) 0%,rgba(250,251,252,.15) 45%,var(--bg) 96%)}
+.hero::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:640px;height:320px;border-radius:50%;background:radial-gradient(ellipse,var(--accent-soft),transparent 70%);pointer-events:none;z-index:1}
+.hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
 .avatar{position:relative;width:96px;height:96px;margin-bottom:1.75rem;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);box-shadow:0 0 0 5px var(--accent-soft)}
 .avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;font-weight:700;color:var(--muted);letter-spacing:1px}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 30%;z-index:1}
@@ -132,12 +138,12 @@ img{max-width:100%;display:block}
 .info-card p{font-size:.8rem;color:var(--muted);margin-top:1px}
 
 /* ============ Skills filter (Lumen search UX) ============ */
-.filter-zone{margin-top:2.25rem;display:flex;flex-direction:column;gap:14px;max-width:640px}
-.search-bar-wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:0 8px 0 18px;height:56px;transition:border-color .25s,box-shadow .25s,background .25s}
+.filter-zone{margin-top:2.25rem;display:flex;flex-direction:column;gap:clamp(12px,1vw,18px)}
+.search-bar-wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:0 10px 0 clamp(16px,1.5vw,22px);height:clamp(52px,4vw,62px);transition:border-color .25s,box-shadow .25s,background .25s}
 .search-bar-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--surface-2)}
 .search-bar-wrap>svg{color:var(--muted);flex-shrink:0;transition:color .25s}
 .search-bar-wrap:focus-within>svg{color:var(--accent)}
-#skillInput{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:.95rem;color:var(--text)}
+#skillInput{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:clamp(.9rem,.82rem + .3vw,1.04rem);color:var(--text)}
 #skillInput::placeholder{color:var(--muted)}
 .clear-btn{border:none;background:transparent;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:1.15rem;line-height:1;opacity:0;pointer-events:none;transform:scale(.6);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
 .clear-btn.visible{opacity:1;pointer-events:auto;transform:scale(1)}
@@ -304,6 +310,7 @@ img{max-width:100%;display:block}
 
 <!-- Hero -->
 <header id="home" class="hero">
+  <div class="hero-bg" aria-hidden="true"><img src="./assets/PXL_20251016_082446517.RAW-01.COVER-EDIT-EDIT.jpg" alt="" loading="eager" onerror="this.closest('.hero-bg').remove()"></div>
   <div class="wrap hero-inner">
     <div class="avatar"><span class="avatar-fallback">PA</span><img src="assets/profile.jpg" alt="Peter Aldrich Jr" onerror="this.remove()"><span class="status-dot" aria-hidden="true"></span></div>
     <div class="eyebrow">Platform · DevOps · AI Infrastructure</div>
@@ -533,11 +540,12 @@ menuBtn.addEventListener('click',function(){setMenu(!mobPanel.classList.contains
 $$('.mob-panel a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
 
 /* ─── Progress bar + scrollspy + FAB ─── */
-var progress=$('#progress'),fab=$('#fab');
+var progress=$('#progress'),fab=$('#fab'),topbar=$('.topbar');
 var secs=$$('main section[id], footer[id]');
 var navAs=$$('.nav-links a');
 function onScroll(){
   var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+  topbar.classList.toggle('hidden',h.scrollTop<8);
   progress.style.transform='scaleX('+(max>0?(h.scrollTop/max):0)+')';
   fab.classList.toggle('show',h.scrollTop>600);
   var cur='home';
