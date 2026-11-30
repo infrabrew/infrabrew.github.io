@@ -22,6 +22,7 @@
   --bg:#0a0d10; --surface:#101317; --surface-2:#161a20;
   --text:#e6e8f0; --muted:#6b7886;
   --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.13);
+  --accent:#4d7cff; --accent-soft:rgba(77,124,255,.14);
 }
 [data-theme="light"]{
   --bg:#fafbfc; --surface:#ffffff; --surface-2:#f4f6f8;
@@ -50,11 +51,12 @@ img{max-width:100%;display:block}
 .progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:200}
 
 /* ============ Top bar ============ */
-.topbar{position:sticky;top:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);transition:transform .45s cubic-bezier(.22,1,.36,1),margin-bottom .45s cubic-bezier(.22,1,.36,1),background .3s}
-.topbar.hidden{transform:translateY(-100%);margin-bottom:-64px;pointer-events:none}
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg);border-bottom:1px solid var(--border);transition:transform .5s cubic-bezier(.22,1,.36,1),background .3s}
+.topbar.hidden{transform:translateY(-100%);pointer-events:none}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;letter-spacing:-.3px}
-.logo-mark{width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-size:.9rem;flex-shrink:0}
+.logo-mark{position:relative;width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-size:.9rem;flex-shrink:0;overflow:hidden}
+.logo-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
 .brand-name small{display:block;font-size:.6rem;font-weight:400;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
 .nav-links{display:flex;gap:1.75rem}
 .nav-links a{font-size:.72rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:6px 0;position:relative;transition:color .2s}
@@ -68,8 +70,8 @@ img{max-width:100%;display:block}
 .cta-mini:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .menu-btn{display:none;place-items:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--muted);cursor:pointer}
 .menu-btn .material-symbols-rounded{font-size:20px}
-.mob-panel{position:fixed;top:64px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--border);padding:.5rem clamp(1rem,4vw,2rem) 1.25rem;display:none;flex-direction:column}
-.mob-panel.open{display:flex}
+.mob-panel{position:fixed;top:64px;left:0;right:0;z-index:99;background:var(--bg);border-bottom:1px solid var(--border);padding:.5rem clamp(1rem,4vw,2rem) 1.25rem;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(-16px);transition:opacity .3s ease,transform .4s cubic-bezier(.22,1,.36,1),visibility 0s linear .4s}
+.mob-panel.open{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .3s ease,transform .45s cubic-bezier(.22,1,.36,1),visibility 0s}
 .mob-panel a{font-size:.95rem;font-weight:500;padding:.8rem 0;border-bottom:1px solid var(--border)}
 .mob-panel a:last-child{border-bottom:none;color:var(--accent);font-weight:600}
 
@@ -327,7 +329,7 @@ img{max-width:100%;display:block}
 <!-- Top bar -->
 <nav class="topbar">
   <div class="wrap bar">
-    <a href="#home" class="brand"><span class="logo-mark">P</span><span class="brand-name">Peter Aldrich Jr<small>Senior Software Engineer</small></span></a>
+    <a href="#home" class="brand"><span class="logo-mark">P<img src="assets/profile.jpg" alt="" onerror="this.remove()"></span><span class="brand-name">Peter Aldrich Jr<small>Senior Software Engineer</small></span></a>
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#skills">Skills</a></li>
@@ -612,7 +614,7 @@ var secs=$$('main section[id], footer[id]');
 var navAs=$$('.nav-links a');
 function onScroll(){
   var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
-  topbar.classList.toggle('hidden',h.scrollTop<8);
+  topbar.classList.toggle('hidden',h.scrollTop<8&&!mobPanel.classList.contains('open'));
   progress.style.transform='scaleX('+(max>0?(h.scrollTop/max):0)+')';
   fab.classList.toggle('show',h.scrollTop>600);
   var cur='home';
