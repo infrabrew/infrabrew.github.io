@@ -9,38 +9,50 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%230535e0'/%3E%3Ctext x='16' y='21.5' font-family='Arial,sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0">
 <style>
-/* ============ Tokens (Lumen) ============ */
+/* ============ Tokens ============ */
 :root{
+  --font-display:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
   --accent:#0535e0; --accent-ink:#ffffff; --violet:#a78bfa;
   --accent-soft:rgba(5,53,224,.12);
-  --radius-lg:16px; --radius-md:10px; --pill:999px;
+  --radius-lg:14px; --radius-md:10px; --pill:999px;
   --ease-out-expo:cubic-bezier(.16,1,.3,1);
-  --ease-in-out:cubic-bezier(.65,0,.35,1);
 }
 [data-theme="dark"]{
-  --bg:#0a0d10; --bg-glass:rgba(10,13,16,.82); --bg-menu:rgba(10,13,16,.94);
-  --surface:#101317; --surface-2:#161a20;
-  --text:#e6e8f0; --muted:#6b7886;
-  --border:rgba(255,255,255,.07); --border-strong:rgba(255,255,255,.13);
-  --accent:#4d7cff; --accent-soft:rgba(77,124,255,.14);
-  --bar-shadow:0 10px 32px rgba(0,0,0,.32);
+  --bg:#0a0d10; --bg-glass:rgba(10,13,16,.84); --bg-menu:rgba(10,13,16,.95);
+  --surface:#11151b; --surface-2:#171c24;
+  --text:#f1f5f9; --muted:#94a3b8; --subtle:#64748b;
+  --border:rgba(255,255,255,.08); --border-strong:rgba(255,255,255,.16);
+  --accent:#5b8cff; --accent-soft:rgba(91,140,255,.15);
+  --bar-shadow:0 10px 32px rgba(0,0,0,.35);
 }
 [data-theme="light"]{
-  --bg:#fafbfc; --bg-glass:rgba(250,251,252,.84); --bg-menu:rgba(250,251,252,.96);
-  --surface:#ffffff; --surface-2:#f4f6f8;
-  --text:#0f1115; --muted:#5c6470;
-  --border:rgba(10,15,20,.08); --border-strong:rgba(10,15,20,.15);
-  --bar-shadow:0 10px 30px rgba(10,15,20,.08);
+  --bg:#fafbfc; --bg-glass:rgba(250,251,252,.86); --bg-menu:rgba(250,251,252,.96);
+  --surface:#ffffff; --surface-2:#f1f5f9;
+  --text:#0f172a; --muted:#475569; --subtle:#64748b;
+  --border:rgba(15,23,42,.08); --border-strong:rgba(15,23,42,.16);
+  --accent:#1d4ed8; --accent-soft:rgba(29,78,216,.1);
+  --bar-shadow:0 10px 30px rgba(15,23,42,.08);
 }
 
 /* ============ Base ============ */
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-padding-top:76px}
-body{font-family:"Space Grotesk",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased;transition:background .35s ease,color .35s ease;overflow-x:hidden}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);color:var(--text);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  transition:background .35s ease,color .35s ease;
+  overflow-x:hidden;
+}
 body.menu-open{overflow:hidden;touch-action:none}
+h1,h2,h3,.brand,.stat-num{font-family:var(--font-display)}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
@@ -52,12 +64,12 @@ img{max-width:100%;display:block}
 ::-webkit-scrollbar-thumb{background:var(--surface-2);border-radius:5px;border:2px solid var(--bg)}
 ::-webkit-scrollbar-thumb:hover{background:var(--muted)}
 .material-symbols-rounded{font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;vertical-align:middle}
-.wrap{max-width:1100px;margin:0 auto;padding:0 clamp(1rem,4vw,2rem)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(1.1rem,4vw,2rem)}
 
 /* ============ Scroll progress ============ */
 .progress{position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent);transform-origin:0 50%;transform:scaleX(0);z-index:200;will-change:transform}
 
-/* ============ Top bar (smooth appear & disappear) ============ */
+/* ============ Top bar ============ */
 .topbar{
   position:fixed;top:0;left:0;right:0;z-index:110;
   background:var(--bg-glass);
@@ -67,26 +79,13 @@ img{max-width:100%;display:block}
   opacity:1;visibility:visible;
   transform:translate3d(0,0,0);
   will-change:transform,opacity;
-  transition:
-    transform .7s var(--ease-out-expo),
-    opacity .52s var(--ease-out-expo),
-    visibility 0s,
-    box-shadow .55s ease,
-    background .35s ease,
-    border-color .35s ease;
+  transition:transform .7s var(--ease-out-expo),opacity .52s var(--ease-out-expo),visibility 0s,box-shadow .55s ease,background .35s ease,border-color .35s ease;
 }
 .topbar.hidden{
   transform:translate3d(0,-100%,0);
   opacity:0;visibility:hidden;
-  box-shadow:none;
-  pointer-events:none;
-  transition:
-    transform .58s var(--ease-out-expo),
-    opacity .4s ease,
-    visibility 0s linear .58s,
-    box-shadow .4s ease,
-    background .35s ease,
-    border-color .35s ease;
+  box-shadow:none;pointer-events:none;
+  transition:transform .58s var(--ease-out-expo),opacity .4s ease,visibility 0s linear .58s,box-shadow .4s ease,background .35s ease,border-color .35s ease;
 }
 .topbar .bar{
   opacity:1;transform:translate3d(0,0,0);
@@ -99,23 +98,22 @@ img{max-width:100%;display:block}
 .topbar.menu-active{
   background:transparent;
   backdrop-filter:none;-webkit-backdrop-filter:none;
-  border-bottom-color:transparent;
-  box-shadow:none;
+  border-bottom-color:transparent;box-shadow:none;
 }
 .bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:64px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1rem;letter-spacing:-.3px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.98rem;letter-spacing:-.3px}
 .logo-mark{position:relative;width:34px;height:34px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:var(--accent-ink);font-weight:700;font-size:.9rem;flex-shrink:0;overflow:hidden}
 .logo-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.brand-name small{display:block;font-size:.6rem;font-weight:400;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+.brand-name small{display:block;font-family:var(--font-mono);font-size:.58rem;font-weight:500;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin-top:1px}
 .nav-links{display:flex;gap:1.75rem}
-.nav-links a{font-size:.72rem;font-weight:500;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:6px 0;position:relative;transition:color .25s ease}
+.nav-links a{font-family:var(--font-mono);font-size:.72rem;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:6px 0;position:relative;transition:color .25s ease}
 .nav-links a::after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1.5px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease-out-expo)}
 .nav-links a:hover,.nav-links a.active{color:var(--text)}
 .nav-links a:hover::after,.nav-links a.active::after{transform:scaleX(1)}
 .bar-right{display:flex;align-items:center;gap:.75rem}
-.mode-btn{border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-size:.68rem;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;padding:8px 16px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.mode-btn{border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-family:var(--font-mono);font-size:.66rem;font-weight:500;letter-spacing:.8px;text-transform:uppercase;padding:8px 14px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
 .mode-btn:hover{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
-.cta-mini{font-size:.7rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;padding:9px 18px;border-radius:var(--pill);background:var(--accent);color:var(--accent-ink);transition:transform .25s var(--ease-out-expo),filter .2s}
+.cta-mini{font-family:var(--font-display);font-size:.74rem;font-weight:700;letter-spacing:.4px;padding:9px 18px;border-radius:var(--pill);background:var(--accent);color:var(--accent-ink);transition:transform .25s var(--ease-out-expo),filter .2s}
 .cta-mini:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .menu-btn{display:none;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--border-strong);background:transparent;color:var(--muted);cursor:pointer;transition:border-color .25s ease,color .25s ease,background .25s ease,transform .3s var(--ease-out-expo)}
 .menu-btn:hover{color:var(--text);border-color:var(--accent);background:var(--accent-soft)}
@@ -139,23 +137,16 @@ img{max-width:100%;display:block}
   transform:translate3d(0,0,0);
   transition:transform .65s var(--ease-out-expo),opacity .4s ease,visibility 0s;
 }
-.mob-links{
-  width:min(420px,100%);
-  display:flex;flex-direction:column;
-}
+.mob-links{width:min(420px,100%);display:flex;flex-direction:column}
 .mob-panel a{
   display:flex;align-items:center;justify-content:space-between;
-  font-size:clamp(1.35rem,5vw,1.75rem);font-weight:600;letter-spacing:-.5px;
-  padding:1.05rem .35rem;
-  border-bottom:1px solid var(--border);
-  color:var(--text);
+  font-family:var(--font-display);
+  font-size:clamp(1.35rem,5vw,1.75rem);font-weight:700;letter-spacing:-.5px;
+  padding:1.05rem .35rem;border-bottom:1px solid var(--border);color:var(--text);
   opacity:0;transform:translate3d(0,-18px,0);
   transition:opacity .45s var(--ease-out-expo),transform .55s var(--ease-out-expo),color .2s ease,padding-left .25s var(--ease-out-expo);
 }
-.mob-panel a::after{
-  content:"→";font-size:1.05rem;color:var(--muted);
-  transition:transform .3s var(--ease-out-expo),color .2s ease;
-}
+.mob-panel a::after{content:"→";font-size:1.05rem;color:var(--muted);transition:transform .3s var(--ease-out-expo),color .2s ease}
 .mob-panel a:hover{color:var(--accent);padding-left:.75rem}
 .mob-panel a:hover::after{transform:translateX(4px);color:var(--accent)}
 .mob-panel a:last-child{border-bottom:none;color:var(--accent)}
@@ -184,21 +175,21 @@ img{max-width:100%;display:block}
 .hero::before{content:"";position:absolute;top:-120px;left:50%;transform:translateX(-50%);width:640px;height:320px;border-radius:50%;background:radial-gradient(ellipse,var(--accent-soft),transparent 70%);pointer-events:none;z-index:1}
 .hero-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
 .avatar{position:relative;width:96px;height:96px;margin-bottom:1.75rem;border-radius:50%;background:var(--surface-2);border:1px solid var(--border-strong);box-shadow:0 0 0 5px var(--accent-soft)}
-.avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;font-size:1.6rem;font-weight:700;color:var(--muted);letter-spacing:1px}
+.avatar-fallback{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--font-display);font-size:1.6rem;font-weight:700;color:var(--muted);letter-spacing:1px}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:center 30%;z-index:1}
 .status-dot{position:absolute;bottom:4px;right:4px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);z-index:2;animation:pulse 2.2s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(5,53,224,.35)}50%{box-shadow:0 0 0 7px rgba(5,53,224,0)}}
-.eyebrow{font-size:clamp(.78rem,.72rem + .3vw,.9rem);font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px}
+.eyebrow{font-family:var(--font-mono);font-size:clamp(.72rem,.68rem + .25vw,.82rem);font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--accent);margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:12px}
 .eyebrow::before,.eyebrow::after{content:"";width:20px;height:1px;background:var(--accent);opacity:.5}
-.hero h1{font-size:clamp(2.7rem,7vw,4.3rem);font-weight:700;letter-spacing:-3px;line-height:1.04}
+.hero h1{font-size:clamp(2.8rem,7vw,4.5rem);font-weight:800;letter-spacing:-2.6px;line-height:1.05}
 .hero h1 .hl{background:linear-gradient(135deg,var(--accent),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.role-line{margin-top:.9rem;font-size:.98rem;letter-spacing:.04em;color:var(--muted);min-height:1.6em;display:flex;align-items:center;justify-content:center;gap:2px}
+.role-line{margin-top:.9rem;font-family:var(--font-mono);font-size:.94rem;letter-spacing:.02em;color:var(--muted);min-height:1.6em;display:flex;align-items:center;justify-content:center;gap:2px}
 #typed{color:var(--text);font-weight:500}
 .caret{display:inline-block;width:2px;height:1.1em;background:var(--accent);animation:blink 1s step-end infinite}
 @keyframes blink{50%{opacity:0}}
-.hero-desc{margin-top:1rem;color:var(--muted);font-size:1rem;line-height:1.7;max-width:520px}
+.hero-desc{margin-top:1rem;color:var(--muted);font-size:1.02rem;line-height:1.72;max-width:540px}
 .hero-actions{display:flex;gap:.9rem;margin-top:2rem;flex-wrap:wrap;justify-content:center}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:var(--pill);font-size:.85rem;font-weight:600;letter-spacing:.3px;cursor:pointer;border:1px solid transparent;transition:transform .25s var(--ease-out-expo),box-shadow .25s ease,border-color .2s,background .2s,color .2s,filter .2s}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 28px;border-radius:var(--pill);font-family:var(--font-display);font-size:.88rem;font-weight:700;letter-spacing:.1px;cursor:pointer;border:1px solid transparent;transition:transform .25s var(--ease-out-expo),box-shadow .25s ease,border-color .2s,background .2s,color .2s,filter .2s}
 .btn .material-symbols-rounded{font-size:18px}
 .btn-solid{background:var(--accent);color:var(--accent-ink)}
 .btn-solid:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--accent-soft),0 2px 8px rgba(5,53,224,.25);filter:brightness(1.06)}
@@ -210,199 +201,178 @@ img{max-width:100%;display:block}
 .social-btn .material-symbols-rounded{font-size:18px}
 .social-btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);transform:translateY(-3px) scale(1.06)}
 .stat-strip{display:flex;margin-top:2.75rem;padding:1.4rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);width:min(520px,100%)}
-.stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.stat{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
 .stat+.stat{border-left:1px solid var(--border)}
-.stat-num{font-size:1.9rem;font-weight:700;letter-spacing:-1px;line-height:1}
+.stat-num{font-size:2rem;font-weight:800;letter-spacing:-1px;line-height:1}
 .stat-num .plus{color:var(--accent)}
-.stat-label{font-size:.62rem;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
+.stat-label{font-family:var(--font-mono);font-size:.64rem;font-weight:500;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted)}
 
-/* ============ Hero scroll-down button (appear/disappear + click dive) ============ */
+/* ============ Hero scroll-down button ============ */
 .scroll-cue{
   position:absolute;bottom:clamp(1.1rem,3vh,2rem);left:50%;
   transform:translate3d(-50%,0,0) scale(1);
-  opacity:1;visibility:visible;
-  z-index:3;
+  opacity:1;visibility:visible;z-index:3;
   display:inline-flex;flex-direction:column;align-items:center;gap:6px;
-  color:var(--muted);cursor:pointer;
-  will-change:transform,opacity;
-  transition:
-    opacity .6s var(--ease-out-expo),
-    transform .65s var(--ease-out-expo),
-    visibility 0s,
-    color .25s ease;
+  color:var(--muted);cursor:pointer;will-change:transform,opacity;
+  transition:opacity .6s var(--ease-out-expo),transform .65s var(--ease-out-expo),visibility 0s,color .25s ease;
 }
-.scroll-cue-label{
-  font-size:.6rem;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;opacity:.75;
-  transition:opacity .25s ease,transform .3s var(--ease-out-expo);
-}
+.scroll-cue-label{font-family:var(--font-mono);font-size:.6rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;opacity:.75;transition:opacity .25s ease,transform .3s var(--ease-out-expo)}
 .scroll-cue-btn{
-  position:relative;
-  width:42px;height:42px;border-radius:50%;
-  border:1px solid var(--border-strong);
-  background:var(--bg-glass);
+  position:relative;width:42px;height:42px;border-radius:50%;
+  border:1px solid var(--border-strong);background:var(--bg-glass);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  display:grid;place-items:center;
-  overflow:hidden;
+  display:grid;place-items:center;overflow:hidden;
   transition:border-color .25s ease,background .25s ease,transform .35s var(--ease-out-expo),box-shadow .35s ease;
 }
-.scroll-cue-btn::after{
-  content:"";position:absolute;inset:-4px;border-radius:50%;
-  border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none;
-}
-.scroll-cue-btn .material-symbols-rounded{
-  font-size:20px;
-  animation:arrowFloat 2.2s cubic-bezier(.45,.05,.55,.95) infinite;
-}
+.scroll-cue-btn::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none}
+.scroll-cue-btn .material-symbols-rounded{font-size:20px;animation:arrowFloat 2.2s cubic-bezier(.45,.05,.55,.95) infinite}
 .scroll-cue:hover{color:var(--accent)}
 .scroll-cue:hover .scroll-cue-label{opacity:1;transform:translateY(-1px)}
-.scroll-cue:hover .scroll-cue-btn{
-  border-color:var(--accent);
-  background:var(--accent-soft);
-  box-shadow:0 8px 24px var(--accent-soft);
-  transform:translateY(3px) scale(1.05);
-}
+.scroll-cue:hover .scroll-cue-btn{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 8px 24px var(--accent-soft);transform:translateY(3px) scale(1.05)}
 .scroll-cue:active .scroll-cue-btn{transform:translateY(5px) scale(.94)}
-.scroll-cue.diving .scroll-cue-btn{
-  border-color:var(--accent);
-  background:var(--accent-soft);
-  color:var(--accent);
-}
+.scroll-cue.diving .scroll-cue-btn{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .scroll-cue.diving .scroll-cue-btn::after{animation:ringRipple .7s var(--ease-out-expo) forwards}
 .scroll-cue.diving .scroll-cue-btn .material-symbols-rounded{animation:arrowDive .72s var(--ease-out-expo) forwards}
 .scroll-cue.faded{
-  opacity:0;visibility:hidden;
-  transform:translate3d(-50%,20px,0) scale(.86);
-  pointer-events:none;
-  transition:
-    opacity .5s var(--ease-out-expo),
-    transform .55s var(--ease-out-expo),
-    visibility 0s linear .55s,
-    color .25s ease;
+  opacity:0;visibility:hidden;transform:translate3d(-50%,20px,0) scale(.86);pointer-events:none;
+  transition:opacity .5s var(--ease-out-expo),transform .55s var(--ease-out-expo),visibility 0s linear .55s,color .25s ease;
 }
-@keyframes arrowFloat{
-  0%,100%{transform:translateY(-2px);opacity:.72}
-  50%{transform:translateY(4px);opacity:1}
-}
-@keyframes arrowDive{
-  0%{transform:translateY(0);opacity:1}
-  42%{transform:translateY(24px);opacity:0}
-  43%{transform:translateY(-24px);opacity:0}
-  100%{transform:translateY(0);opacity:1}
-}
-@keyframes ringRipple{
-  0%{opacity:.75;transform:scale(.75)}
-  100%{opacity:0;transform:scale(1.45)}
-}
+@keyframes arrowFloat{0%,100%{transform:translateY(-2px);opacity:.72}50%{transform:translateY(4px);opacity:1}}
+@keyframes arrowDive{0%{transform:translateY(0);opacity:1}42%{transform:translateY(24px);opacity:0}43%{transform:translateY(-24px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes ringRipple{0%{opacity:.75;transform:scale(.75)}100%{opacity:0;transform:scale(1.45)}}
 
-/* ============ Section headers (results-meta pattern) ============ */
-.sec{padding:clamp(3.5rem,8vh,5.5rem) 0}
-.sec-meta{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.sec-meta::before{content:"";width:32px;height:2px;background:var(--accent);border-radius:var(--pill);flex-shrink:0}
-.sec-meta .label{font-size:clamp(.74rem,.68rem + .3vw,.86rem);font-weight:600;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted)}
-.sec-meta .count{margin-left:auto;font-size:.72rem;color:var(--muted);text-align:right}
-.sec-meta .count b{color:var(--accent);font-weight:600}
-.sec-title{font-size:clamp(1.7rem,3.5vw,2.4rem);font-weight:700;letter-spacing:-1.5px;line-height:1.12}
-.sec-sub{margin-top:.6rem;color:var(--muted);font-size:.98rem;max-width:560px;line-height:1.7}
+/* ============ Editorial Sections ============ */
+.sec{padding:clamp(3.75rem,8vh,5.5rem) 0;border-top:1px solid var(--border)}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:2.35rem}
+.sec-title{font-size:clamp(1.75rem,3.4vw,2.35rem);font-weight:800;letter-spacing:-1.1px;line-height:1.15}
+.sec-link{font-family:var(--font-mono);font-size:.78rem;font-weight:500;color:var(--muted);transition:color .2s}
+.sec-link:hover{color:var(--accent)}
+.sec-note{margin-top:-1.4rem;margin-bottom:2rem;color:var(--muted);font-size:.95rem;max-width:560px}
 
 /* ============ About ============ */
-.about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:3rem;margin-top:2.5rem;align-items:start}
-.about-text{font-size:1.02rem;line-height:1.85}
-.about-text .hl{color:var(--accent);font-weight:600}
-.about-cards{display:flex;flex-direction:column;gap:.9rem}
-.info-card{display:flex;align-items:center;gap:1rem;padding:1.1rem 1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);transition:border-color .25s,transform .35s var(--ease-out-expo)}
-.info-card:hover{border-color:var(--accent);transform:translateX(4px)}
-.icon-dot{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
-.icon-dot .material-symbols-rounded{font-size:20px}
-.info-card h3{font-size:.95rem;font-weight:600;letter-spacing:-.2px}
-.info-card p{font-size:.8rem;color:var(--muted);margin-top:1px}
+.about-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,5vw,4.5rem);align-items:start}
+.about-text{font-size:1.05rem;line-height:1.82;color:var(--muted)}
+.about-text strong{color:var(--text);font-weight:600}
+.about-text p+p{margin-top:1.15rem}
+.spec-list{border-top:1px solid var(--border)}
+.spec-row{
+  display:grid;grid-template-columns:115px 1fr;gap:1rem;align-items:baseline;
+  padding:1rem 0;border-bottom:1px solid var(--border);
+}
+.spec-k{font-family:var(--font-mono);font-size:.7rem;font-weight:500;letter-spacing:1.1px;text-transform:uppercase;color:var(--subtle)}
+.spec-v{font-family:var(--font-display);font-size:.96rem;font-weight:600;color:var(--text)}
+.spec-v small{display:block;font-family:var(--font-body);font-size:.84rem;font-weight:400;color:var(--muted);margin-top:2px}
 
-/* ============ Skills filter (Lumen search UX) ============ */
-.filter-zone{margin-top:2.25rem;display:flex;flex-direction:column;gap:clamp(12px,1vw,18px)}
-.search-bar-wrap{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--radius-lg);padding:0 10px 0 clamp(16px,1.5vw,22px);height:clamp(52px,4vw,62px);transition:border-color .25s,box-shadow .25s,background .25s}
-.search-bar-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);background:var(--surface-2)}
-.search-bar-wrap>svg{color:var(--muted);flex-shrink:0;transition:color .25s}
-.search-bar-wrap:focus-within>svg{color:var(--accent)}
-#skillInput{flex:1;min-width:0;border:none;outline:none;background:transparent;font-family:inherit;font-size:clamp(.9rem,.82rem + .3vw,1.04rem);color:var(--text)}
-#skillInput::placeholder{color:var(--muted)}
-.clear-btn{border:none;background:transparent;color:var(--muted);cursor:pointer;width:28px;height:28px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:1.15rem;line-height:1;opacity:0;pointer-events:none;transform:scale(.6);transition:all .2s cubic-bezier(.34,1.56,.64,1)}
-.clear-btn.visible{opacity:1;pointer-events:auto;transform:scale(1)}
-.clear-btn:hover{color:var(--text);background:var(--accent-soft)}
-.kbd-hint{font-size:.68rem;color:var(--muted);border:1px solid var(--border-strong);border-radius:6px;padding:3px 8px;flex-shrink:0;user-select:none}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{position:relative;overflow:hidden;border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-weight:600;font-size:.78rem;letter-spacing:.2px;padding:8px 18px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s}
-.chip::after{content:"";position:absolute;inset:0;background:var(--accent-soft);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
-.chip:hover::after{transform:scaleX(1)}
-.chip:hover{color:var(--text);border-color:var(--accent)}
-.chip.active{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.chip.active::after{display:none}
-.chip span{position:relative;z-index:1}
-.results-meta{display:flex;justify-content:space-between;align-items:baseline;margin:2rem 0 .9rem}
-.results-meta .label{font-size:.65rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
-.results-meta .count{font-size:.72rem;color:var(--muted)}
-.results-meta .count b{color:var(--accent);font-weight:600}
-.tag-cloud{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--border);padding-top:1.1rem}
-.tag-pill{position:relative;overflow:hidden;font-size:.8rem;font-weight:500;padding:7px 16px;border-radius:var(--pill);border:1px solid var(--border-strong);color:var(--muted);background:transparent;transition:color .2s,border-color .2s;animation:rowIn .45s var(--ease-out-expo) both}
-.tag-pill::after{content:"";position:absolute;inset:0;background:var(--accent-soft);transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
-.tag-pill:hover{color:var(--text);border-color:var(--accent)}
-.tag-pill:hover::after{transform:scaleX(1)}
-.tag-pill.hide{display:none}
-.tag-pill.current{font-size:.62rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;padding:4px 12px;margin-left:8px;color:var(--accent);background:var(--accent-soft);border-color:transparent}
-.empty{text-align:center;padding:3.5rem 1rem;color:var(--muted)}
-.empty .mark{width:56px;height:56px;border-radius:50%;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 1rem;font-size:1.2rem;color:var(--accent);animation:pulseMark 2s ease-in-out infinite}
-@keyframes pulseMark{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-.empty p{font-size:.95rem}
+/* ============ Skills (2x2 categorized grid) ============ */
+.skills-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2.25rem 3rem}
+.skill-group{border-top:1px solid var(--border-strong);padding-top:1.1rem}
+.skill-group h3{
+  font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1rem;
+}
+.skill-tags{display:flex;flex-wrap:wrap;gap:8px}
+.skill-tag{
+  font-family:var(--font-mono);font-size:.82rem;font-weight:500;color:var(--text);
+  padding:6px 13px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  transition:border-color .2s ease,color .2s ease,background .2s ease,transform .2s var(--ease-out-expo);
+}
+.skill-tag:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);transform:translateY(-1px)}
 
-/* ============ Experience rows ============ */
-.xp-list{margin-top:2.25rem;border-top:1px solid var(--border)}
-.xp-row{display:flex;gap:18px;padding:1.5rem .75rem;border-bottom:1px solid var(--border);transition:background .25s ease,padding-left .35s var(--ease-out-expo)}
-.xp-row:hover{background:var(--surface);padding-left:1.25rem}
-.idx{width:34px;height:34px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:.68rem;font-weight:700;color:var(--muted);border:1px solid var(--border-strong);transition:all .25s ease;margin-top:2px}
-.xp-row:hover .idx{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-.xp-body{flex:1;min-width:0}
-.xp-date{font-size:.68rem;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:.4rem}
-.xp-row h3{font-size:1.08rem;font-weight:600;letter-spacing:-.3px;display:inline-block;position:relative}
-.xp-row h3::after{content:"";position:absolute;left:0;bottom:-3px;height:1.5px;width:0;background:var(--accent);transition:width .35s var(--ease-out-expo)}
-.xp-row:hover h3::after{width:100%}
-.xp-row h4{font-size:.85rem;font-weight:500;color:var(--accent);margin:.2rem 0 .7rem;letter-spacing:.2px}
-.bullets li{position:relative;padding-left:1.15rem;margin-bottom:.45rem;font-size:.9rem;color:var(--muted);line-height:1.65}
-.bullets li::before{content:"";position:absolute;left:2px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.55}
+/* ============ Experience (Company-grouped progression) ============ */
+.co-list{display:flex;flex-direction:column;gap:2.75rem}
+.co-block{border-top:1px solid var(--border-strong);padding-top:1.75rem}
+.co-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  margin-bottom:1.65rem;
+}
+.co-name{
+  font-size:clamp(1.25rem,2.4vw,1.5rem);font-weight:800;letter-spacing:-.5px;color:var(--text);
+  display:inline-flex;align-items:center;gap:.65rem;flex-wrap:wrap;
+}
+.co-tenure{
+  font-family:var(--font-mono);font-size:.74rem;font-weight:600;
+  color:var(--accent);background:var(--accent-soft);
+  padding:4px 12px;border-radius:var(--pill);letter-spacing:.3px;
+}
+.co-span{
+  font-family:var(--font-mono);font-size:.78rem;font-weight:500;color:var(--muted);
+}
+.role-track{
+  position:relative;
+  display:flex;flex-direction:column;gap:1.85rem;
+  padding-left:1.65rem;
+  border-left:1.5px solid var(--border-strong);
+  margin-left:.35rem;
+}
+.role-item{position:relative}
+.role-item::before{
+  content:"";position:absolute;left:calc(-1.65rem - 5.5px);top:.45rem;
+  width:9px;height:9px;border-radius:50%;
+  background:var(--bg);border:2px solid var(--border-strong);
+  transition:border-color .2s ease,background .2s ease;
+}
+.role-item.current::before{
+  background:var(--accent);border-color:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+.role-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:.75rem 1.5rem;flex-wrap:wrap;
+  margin-bottom:.65rem;
+}
+.role-title{
+  font-size:1.06rem;font-weight:700;letter-spacing:-.25px;color:var(--text);
+}
+.role-date{
+  font-family:var(--font-mono);font-size:.75rem;font-weight:500;color:var(--subtle);
+  white-space:nowrap;
+}
+.bullets li{
+  position:relative;padding-left:1.1rem;margin-bottom:.48rem;
+  font-size:.94rem;color:var(--muted);line-height:1.68;
+}
+.bullets li::before{
+  content:"▸";position:absolute;left:0;top:.02em;font-size:.78rem;color:var(--accent);opacity:.85;
+}
 .bullets strong{color:var(--text);font-weight:600}
 
-/* ============ Credentials ============ */
-.dual-col{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2.25rem}
-.col-head{display:flex;align-items:center;gap:.6rem;font-size:.7rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
-.col-head .icon-dot{width:32px;height:32px}
-.col-head .icon-dot .material-symbols-rounded{font-size:17px}
-.cred-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:.5rem 1.4rem}
-.cred-entry{display:flex;align-items:center;gap:1rem;padding:1.05rem 0}
-.cred-entry+.cred-entry{border-top:1px solid var(--border)}
-.cred-entry .icon-dot{width:38px;height:38px}
-.cred-entry h3{font-size:.95rem;font-weight:600;letter-spacing:-.2px}
-.cred-entry p{font-size:.8rem;color:var(--muted);margin-top:1px}
+/* ============ Education & Certifications ============ */
+.cred-grid{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem 3.5rem}
+.cred-col-title{
+  font-family:var(--font-mono);font-size:.72rem;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);padding-bottom:.85rem;border-bottom:1px solid var(--border-strong);
+}
+.cred-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
+  padding:1.15rem 0;border-bottom:1px solid var(--border);
+}
+.cred-row h3{font-size:.98rem;font-weight:700;letter-spacing:-.2px;color:var(--text)}
+.cred-row p{font-size:.86rem;color:var(--muted);margin-top:2px}
+.cred-year{font-family:var(--font-mono);font-size:.76rem;color:var(--subtle);white-space:nowrap;flex-shrink:0}
 
 /* ============ Contribution calendar ============ */
-.cal-wrap{margin-top:2.25rem}
+.cal-wrap{margin-top:.5rem}
 .cal-toolbar{display:flex;align-items:center;gap:.9rem;flex-wrap:wrap;margin-bottom:1.4rem}
-.cal-live{display:inline-flex;align-items:center;gap:8px;font-size:.68rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
-.live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
-.cal-ranges{display:flex;gap:4px;margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--pill);padding:4px}
-.range-btn{border:none;background:transparent;color:var(--muted);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:1px;padding:6px 15px;border-radius:var(--pill);cursor:pointer;transition:color .2s,background .2s}
+.cal-live{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.72rem;font-weight:500;color:var(--muted)}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+.cal-ranges{display:flex;gap:4px;margin-left:auto;background:var(--surface);border:1px solid var(--border);border-radius:var(--pill);padding:3px}
+.range-btn{border:none;background:transparent;color:var(--muted);font-family:var(--font-mono);font-size:.7rem;font-weight:600;letter-spacing:.5px;padding:5px 14px;border-radius:var(--pill);cursor:pointer;transition:color .2s,background .2s}
 .range-btn:hover{color:var(--text)}
 .range-btn.active{background:var(--accent);color:#fff}
-.cal-refresh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-family:inherit;font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;padding:8px 15px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s}
+.cal-refresh{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-strong);background:transparent;color:var(--muted);font-family:var(--font-mono);font-size:.7rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;padding:7px 14px;border-radius:var(--pill);cursor:pointer;transition:color .2s,border-color .2s}
 .cal-refresh:hover{color:var(--accent);border-color:var(--accent)}
 .cal-refresh .material-symbols-rounded{font-size:15px}
 .cal-refresh.spinning .material-symbols-rounded{animation:ghSpin .8s linear infinite}
-.gh-loading{text-align:center;padding:3rem 0;color:var(--muted);font-size:.9rem}
+.gh-loading{text-align:center;padding:2.5rem 0;color:var(--muted);font-size:.9rem}
 .spin{display:inline-block;width:22px;height:22px;border:2.5px solid var(--border-strong);border-top-color:var(--accent);border-radius:50%;animation:ghSpin .7s linear infinite;margin-bottom:.7rem}
 @keyframes ghSpin{to{transform:rotate(360deg)}}
 .cal-scroll{overflow-x:auto;padding-bottom:.4rem;scrollbar-width:thin}
 .cal-grid{--cs:12px;--cg:3px;display:flex;gap:10px;width:max-content;margin:0 auto}
 .cal-axis{display:grid;grid-template-rows:repeat(7,var(--cs));gap:var(--cg);padding-top:22px}
-.cal-axis span{font-size:.58rem;font-weight:500;letter-spacing:.5px;color:var(--muted);line-height:var(--cs)}
+.cal-axis span{font-family:var(--font-mono);font-size:.58rem;font-weight:500;color:var(--subtle);line-height:var(--cs)}
 .cal-main{display:flex;flex-direction:column;gap:6px}
 .cal-months{display:grid;height:16px;gap:var(--cg)}
-.cal-months span{font-size:.62rem;font-weight:500;letter-spacing:.5px;color:var(--muted);white-space:nowrap}
+.cal-months span{font-family:var(--font-mono);font-size:.62rem;font-weight:500;color:var(--subtle);white-space:nowrap}
 .cal-cells{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--cs));gap:var(--cg)}
 .cal-cell{width:var(--cs);height:var(--cs);border-radius:3px;background:var(--surface-2)}
 .cal-cell.future{background:transparent;pointer-events:none}
@@ -414,18 +384,18 @@ img{max-width:100%;display:block}
 .cal-cell.has:hover{box-shadow:0 0 0 1.5px var(--text)}
 .cal-cell.sel{box-shadow:0 0 0 2px var(--text)}
 .cal-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.2rem}
-.cal-summary{font-size:.78rem;color:var(--muted)}
+.cal-summary{font-size:.82rem;color:var(--muted)}
 .cal-summary b{color:var(--text);font-weight:600}
-.cal-legend{display:flex;align-items:center;gap:4px;font-size:.6rem;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
+.cal-legend{display:flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:.62rem;font-weight:500;letter-spacing:.8px;text-transform:uppercase;color:var(--subtle)}
 .cal-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .cal-legend .l0{background:var(--surface-2)}.cal-legend .l1{background:rgba(5,53,224,.28)}.cal-legend .l2{background:rgba(5,53,224,.52)}.cal-legend .l3{background:rgba(5,53,224,.78)}.cal-legend .l4{background:#0535e0}
-.cal-tip{position:fixed;z-index:300;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:6px 11px;font-size:.72rem;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease;white-space:nowrap}
+.cal-tip{position:fixed;z-index:300;pointer-events:none;background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:6px 11px;font-size:.74rem;color:var(--text);box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transform:translateY(4px);transition:opacity .12s ease,transform .12s ease;white-space:nowrap}
 .cal-tip.show{opacity:1;transform:translateY(0)}
 .cal-tip b{color:var(--accent);font-weight:700}
 .cal-detail{margin-top:1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem 1.4rem;animation:rowIn .35s var(--ease-out-expo) both}
 .cal-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
-.cal-detail-head h3{font-size:1.02rem;font-weight:600;letter-spacing:-.2px}
-.cal-detail-head p{font-size:.72rem;color:var(--muted);margin-top:2px}
+.cal-detail-head h3{font-size:1.02rem;font-weight:700;letter-spacing:-.2px}
+.cal-detail-head p{font-family:var(--font-mono);font-size:.74rem;color:var(--muted);margin-top:2px}
 .cal-close{border:none;background:transparent;color:var(--muted);cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;transition:color .2s,background .2s}
 .cal-close:hover{color:var(--text);background:var(--accent-soft)}
 .cal-close .material-symbols-rounded{font-size:16px}
@@ -433,34 +403,44 @@ img{max-width:100%;display:block}
 .cal-item{display:flex;gap:12px;align-items:flex-start;padding:.75rem .25rem;border-bottom:1px solid var(--border)}
 .cal-item:last-child{border-bottom:none}
 .cal-item .material-symbols-rounded{color:var(--accent);font-size:17px;margin-top:2px;flex-shrink:0}
-.cal-item p{font-size:.86rem;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
-.ci-meta{font-size:.68rem;color:var(--muted);margin-top:2px}
+.cal-item p{font-size:.88rem;line-height:1.5;font-weight:500;overflow-wrap:anywhere}
+.ci-meta{font-family:var(--font-mono);font-size:.7rem;color:var(--muted);margin-top:2px}
 .ci-meta a{color:var(--accent);font-weight:600}
-.gh-empty{text-align:center;padding:3.5rem 1rem;color:var(--muted)}
-.gh-empty .material-symbols-rounded{font-size:2rem;display:block;margin-bottom:.6rem;opacity:.5}
 .retry-btn{margin-top:1rem;padding:9px 22px;border-radius:var(--pill);border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);cursor:pointer;font-size:.8rem;font-weight:600;transition:all .25s}
 .retry-btn:hover{background:var(--accent);color:var(--accent-ink)}
 
-/* ============ Interests ============ */
-.interest-row{display:flex;justify-content:center;flex-wrap:wrap;gap:1rem;margin-top:2.25rem}
-.interest-chip{display:flex;align-items:center;gap:.7rem;padding:1rem 1.9rem;font-weight:600;font-size:.95rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);transition:border-color .25s,transform .35s var(--ease-out-expo)}
-.interest-chip:hover{border-color:var(--accent);transform:translateY(-3px)}
-
-/* ============ Footer / contact ============ */
-.footer{padding-top:clamp(3.5rem,8vh,5.5rem);text-align:center}
-.contact-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.5rem;text-align:center}
-.contact-card{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.75rem 1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);transition:border-color .25s,transform .35s var(--ease-out-expo),box-shadow .3s ease}
-.contact-card:hover{border-color:var(--accent);transform:translateY(-3px)}
-.cc-label{font-size:.62rem;font-weight:500;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-top:.5rem}
-.cc-value{font-size:.95rem;font-weight:600;letter-spacing:-.2px;word-break:break-all}
-.foot-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:4rem;padding-top:1.25rem;padding-bottom:1.5rem;border-top:1px solid var(--border);font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted)}
-.foot-top{background:none;border:none;color:var(--muted);cursor:pointer;font-size:.68rem;letter-spacing:1.2px;text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;transition:color .2s,transform .25s var(--ease-out-expo)}
+/* ============ Footer / Contact ============ */
+.footer{padding:clamp(3.75rem,8vh,5.5rem) 0 2rem;border-top:1px solid var(--border)}
+.contact-top{display:flex;justify-content:space-between;align-items:flex-end;gap:1.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.contact-top p{color:var(--muted);font-size:.98rem;margin-top:.45rem;max-width:460px}
+.contact-links{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+}
+.contact-item{
+  display:flex;flex-direction:column;gap:.35rem;
+  padding:1.35rem 1rem 1.35rem 0;
+  transition:color .2s ease;
+}
+.contact-item+.contact-item{padding-left:1.25rem;border-left:1px solid var(--border)}
+.contact-k{font-family:var(--font-mono);font-size:.66rem;font-weight:500;letter-spacing:1.2px;text-transform:uppercase;color:var(--subtle)}
+.contact-v{font-family:var(--font-display);font-size:.94rem;font-weight:600;color:var(--text);display:inline-flex;align-items:center;gap:4px;word-break:break-word;transition:color .2s ease}
+.contact-item:hover .contact-v{color:var(--accent)}
+.foot-bar{
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;
+  margin-top:2.25rem;font-family:var(--font-mono);font-size:.74rem;color:var(--subtle);
+}
+.foot-top{
+  background:none;border:none;color:var(--muted);cursor:pointer;
+  font-family:var(--font-mono);font-size:.74rem;font-weight:500;display:inline-flex;align-items:center;gap:5px;
+  transition:color .2s,transform .25s var(--ease-out-expo);
+}
 .foot-top:hover{color:var(--accent);transform:translateY(-2px)}
-.foot-top .material-symbols-rounded{transition:transform .3s var(--ease-out-expo)}
+.foot-top .material-symbols-rounded{font-size:1rem;transition:transform .3s var(--ease-out-expo)}
 .foot-top:hover .material-symbols-rounded{transform:translateY(-2px)}
 .foot-top.launching .material-symbols-rounded{animation:arrowLaunch .72s var(--ease-out-expo)}
 
-/* ============ Back-to-top FAB (appear/disappear + click launch) ============ */
+/* ============ Back-to-top FAB ============ */
 .fab{
   position:fixed;right:1.4rem;bottom:1.4rem;
   width:46px;height:46px;border-radius:50%;
@@ -473,53 +453,31 @@ img{max-width:100%;display:block}
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translate3d(0,24px,0) scale(.8);
   will-change:transform,opacity;
-  transition:
-    opacity .45s var(--ease-out-expo),
-    transform .52s var(--ease-out-expo),
-    visibility 0s linear .52s,
-    border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
+  transition:opacity .45s var(--ease-out-expo),transform .52s var(--ease-out-expo),visibility 0s linear .52s,border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
 }
-.fab::after{
-  content:"";position:absolute;inset:-4px;border-radius:50%;
-  border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none;
-}
+.fab::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--accent);opacity:0;transform:scale(.6);pointer-events:none}
 .fab.show{
   opacity:1;visibility:visible;pointer-events:auto;
   transform:translate3d(0,0,0) scale(1);
-  transition:
-    opacity .5s var(--ease-out-expo),
-    transform .6s var(--ease-out-expo),
-    visibility 0s,
-    border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
+  transition:opacity .5s var(--ease-out-expo),transform .6s var(--ease-out-expo),visibility 0s,border-color .25s ease,color .25s ease,background .25s ease,box-shadow .3s ease;
 }
-.fab:hover{
-  border-color:var(--accent);color:var(--accent);
-  background:var(--accent-soft);
-  transform:translate3d(0,-3px,0) scale(1.06);
-  box-shadow:0 10px 26px var(--accent-soft);
-}
+.fab:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);transform:translate3d(0,-3px,0) scale(1.06);box-shadow:0 10px 26px var(--accent-soft)}
 .fab:active{transform:translate3d(0,0,0) scale(.94)}
 .fab .material-symbols-rounded{font-size:20px;transition:transform .3s var(--ease-out-expo)}
 .fab:hover .material-symbols-rounded{transform:translateY(-2px)}
 .fab.launching{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .fab.launching::after{animation:ringRipple .7s var(--ease-out-expo) forwards}
 .fab.launching .material-symbols-rounded{animation:arrowLaunch .72s var(--ease-out-expo) forwards}
-@keyframes arrowLaunch{
-  0%{transform:translateY(0);opacity:1}
-  42%{transform:translateY(-24px);opacity:0}
-  43%{transform:translateY(24px);opacity:0}
-  100%{transform:translateY(0);opacity:1}
-}
+@keyframes arrowLaunch{0%{transform:translateY(0);opacity:1}42%{transform:translateY(-24px);opacity:0}43%{transform:translateY(24px);opacity:0}100%{transform:translateY(0);opacity:1}}
 
 /* ============ Motion ============ */
 .reveal{
-  opacity:0;
-  transform:translate3d(0,26px,0) scale(.985);
+  opacity:0;transform:translate3d(0,22px,0);
   will-change:opacity,transform;
-  transition:opacity .85s var(--ease-out-expo),transform .85s var(--ease-out-expo);
+  transition:opacity .8s var(--ease-out-expo),transform .8s var(--ease-out-expo);
   transition-delay:var(--d,0s);
 }
-.reveal.vis{opacity:1;transform:translate3d(0,0,0) scale(1)}
+.reveal.vis{opacity:1;transform:translate3d(0,0,0)}
 .hero-inner>*{animation:fadeUp .85s var(--ease-out-expo) both}
 .hero-inner>:nth-child(1){animation-delay:.04s}.hero-inner>:nth-child(2){animation-delay:.1s}
 .hero-inner>:nth-child(3){animation-delay:.16s}.hero-inner>:nth-child(4){animation-delay:.22s}
@@ -531,19 +489,25 @@ img{max-width:100%;display:block}
 /* ============ Responsive ============ */
 @media(max-width:900px){
   .nav-links{display:none}.menu-btn{display:grid}.cta-mini{display:none}
-  .about-grid{grid-template-columns:1fr;gap:2rem}
-  .dual-col{grid-template-columns:1fr;gap:1.5rem}
-  .contact-row{grid-template-columns:1fr}
+  .about-grid{grid-template-columns:1fr;gap:2.25rem}
+  .skills-grid{grid-template-columns:1fr;gap:1.75rem}
+  .cred-grid{grid-template-columns:1fr;gap:2rem}
+  .contact-links{grid-template-columns:1fr 1fr}
+  .contact-item:nth-child(odd){padding-left:0;border-left:none}
+  .contact-item:nth-child(n+3){border-top:1px solid var(--border)}
 }
 @media(max-width:560px){
   .hero h1{letter-spacing:-1.5px}
-  .stat-num{font-size:1.5rem}
-  .xp-row{gap:12px;padding:1.25rem .4rem}
-  .xp-row:hover{padding-left:.7rem}
-  .search-bar-wrap{height:50px;padding:0 6px 0 14px}
-  .kbd-hint{display:none}
+  .stat-num{font-size:1.6rem}
+  .spec-row{grid-template-columns:1fr;gap:.2rem}
+  .co-head{flex-direction:column;gap:.35rem}
+  .role-head{flex-direction:column;gap:.2rem}
+  .role-track{padding-left:1.25rem}
+  .role-item::before{left:calc(-1.25rem - 5.5px)}
+  .cred-row{flex-direction:column;gap:.25rem}
   .cal-ranges{margin-left:0}
-  .cred-card{padding:.4rem 1.1rem}
+  .contact-links{grid-template-columns:1fr}
+  .contact-item+.contact-item{padding-left:0;border-left:none;border-top:1px solid var(--border)}
   .foot-bar{justify-content:center;text-align:center}
 }
 
@@ -621,15 +585,30 @@ img{max-width:100%;display:block}
 <!-- About -->
 <section id="about" class="sec">
   <div class="wrap">
-    <div class="sec-meta reveal"><span class="label">01 — About</span><span class="count"><b>3</b> focus areas</span></div>
-    <h2 class="sec-title reveal">Professional Summary</h2>
+    <div class="sec-head reveal"><h2 class="sec-title">About</h2></div>
     <div class="about-grid">
-      <p class="about-text reveal" style="--d:.08s">Software Engineer with a deep passion for <span class="hl">AI and infrastructure</span>, seeking to leverage expertise and enthusiasm for cutting-edge technologies in dynamic roles. Committed to continuous learning and driving innovation to achieve impactful results across DevOps, platform engineering, and machine learning systems.</p>
-      <div class="about-cards">
-        <div class="info-card reveal" style="--d:.08s"><span class="icon-dot"><span class="material-symbols-rounded">terminal</span></span><div><h3>DevOps &amp; Platform</h3><p>Automation &amp; CI/CD Expert</p></div></div>
-        <div class="info-card reveal" style="--d:.16s"><span class="icon-dot"><span class="material-symbols-rounded">psychology</span></span><div><h3>AI / ML</h3><p>Infrastructure &amp; Hobbyist</p></div></div>
-        <div class="info-card reveal" style="--d:.24s"><span class="icon-dot"><span class="material-symbols-rounded">security</span></span><div><h3>Security</h3><p>CompTIA Sec+ Certified</p></div></div>
+      <div class="about-text reveal" style="--d:.06s">
+        <p>I'm a Senior Software Engineer focused on <strong>platform engineering, CI/CD automation, and AI infrastructure</strong>. Over the past five years across defense and enterprise systems, I've built and modernized delivery pipelines, secured Linux environments, and deployed air-gapped LLM tooling for engineering teams.</p>
+        <p>I care about clean tooling, repeatable infrastructure, and solving the messy operational problems that slow developers down.</p>
       </div>
+      <dl class="spec-list reveal" style="--d:.12s">
+        <div class="spec-row">
+          <dt class="spec-k">Focus</dt>
+          <dd class="spec-v">DevOps &amp; Platform Engineering<small>CI/CD pipelines, IaC, Linux automation</small></dd>
+        </div>
+        <div class="spec-row">
+          <dt class="spec-k">AI / ML</dt>
+          <dd class="spec-v">Local &amp; Air-Gapped LLMs<small>Inference infrastructure &amp; developer tooling</small></dd>
+        </div>
+        <div class="spec-row">
+          <dt class="spec-k">Security</dt>
+          <dd class="spec-v">CompTIA Security+<small>Hardened RHEL &amp; compliance-ready systems</small></dd>
+        </div>
+        <div class="spec-row">
+          <dt class="spec-k">Off the Clock</dt>
+          <dd class="spec-v">Homelabbing &amp; AI/ML<small>Self-hosted compute clusters &amp; model experiments</small></dd>
+        </div>
+      </dl>
     </div>
   </div>
 </section>
@@ -637,118 +616,185 @@ img{max-width:100%;display:block}
 <!-- Skills -->
 <section id="skills" class="sec">
   <div class="wrap">
-    <div class="sec-meta reveal"><span class="label">02 — Expertise</span><span class="count"><b>26</b> skills · <b>4</b> groups</span></div>
-    <h2 class="sec-title reveal">Technical Arsenal</h2>
-    <p class="sec-sub reveal">A curated toolkit honed across defense, enterprise, and open-source environments. Type to filter — everything updates live.</p>
-    <div class="filter-zone reveal" style="--d:.1s">
-      <div class="search-bar-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="skillInput" type="text" placeholder="Filter skills — e.g. python, docker, sql…" autocomplete="off" aria-label="Filter skills">
-        <button class="clear-btn" id="skillClear" aria-label="Clear filter">×</button>
-        <span class="kbd-hint">/</span>
-      </div>
-      <div class="chips" id="skillChips">
-        <button class="chip active" data-cat="all"><span>All</span></button>
-        <button class="chip" data-cat="automation"><span>Automation &amp; CI/CD</span></button>
-        <button class="chip" data-cat="languages"><span>Languages</span></button>
-        <button class="chip" data-cat="tools"><span>Monitoring &amp; Tools</span></button>
-        <button class="chip" data-cat="systems"><span>Systems &amp; Data</span></button>
-      </div>
-    </div>
-    <div class="results-meta reveal">
-      <span class="label">Skills</span>
-      <span class="count"><b id="skillCount">26</b> of 26 shown</span>
-    </div>
-    <div class="tag-cloud" id="tagCloud">
-      <span class="tag-pill" data-cat="automation">Ansible</span><span class="tag-pill" data-cat="automation">Docker</span><span class="tag-pill" data-cat="automation">Jenkins</span><span class="tag-pill" data-cat="automation">CI/CD</span>
-      <span class="tag-pill" data-cat="languages">Bash</span><span class="tag-pill" data-cat="languages">PowerShell</span><span class="tag-pill" data-cat="languages">Python</span><span class="tag-pill" data-cat="languages">C</span><span class="tag-pill" data-cat="languages">C++</span><span class="tag-pill" data-cat="languages">SQL</span><span class="tag-pill" data-cat="languages">Perl</span>
-      <span class="tag-pill" data-cat="tools">Grafana</span><span class="tag-pill" data-cat="tools">Log Analysis</span><span class="tag-pill" data-cat="tools">VS Code</span><span class="tag-pill" data-cat="tools">Jupyter</span><span class="tag-pill" data-cat="tools">Bitbucket</span><span class="tag-pill" data-cat="tools">GitLab</span><span class="tag-pill" data-cat="tools">GitHub</span><span class="tag-pill" data-cat="tools">JFrog</span>
-      <span class="tag-pill" data-cat="systems">RHEL</span><span class="tag-pill" data-cat="systems">Windows Server</span><span class="tag-pill" data-cat="systems">PostgreSQL</span><span class="tag-pill" data-cat="systems">MySQL</span><span class="tag-pill" data-cat="systems">Apache HTTPD</span><span class="tag-pill" data-cat="systems">Tomcat</span><span class="tag-pill" data-cat="systems">Ollama LLM</span>
-    </div>
-    <div class="empty" id="skillEmpty" hidden>
-      <div class="mark">◇</div>
-      <p>No skills match. Try a different term or clear the filter.</p>
-    </div>
-  </div>
-</section>
-
-<!-- Experience -->
-<section id="experience" class="sec">
-  <div class="wrap">
-    <div class="sec-meta reveal"><span class="label">03 — Career</span><span class="count"><b>6</b> roles · 2020 → present</span></div>
-    <h2 class="sec-title reveal">Experience</h2>
-    <p class="sec-sub reveal">A progressive career across defense and enterprise engineering.</p>
-    <ol class="xp-list">
-      <li class="xp-row reveal"><span class="idx">01</span><div class="xp-body">
-        <div class="xp-date">Aug 2025 — Present <span class="tag-pill current">Current</span></div>
-        <h3>Senior Software Engineer — Platform Developer</h3><h4>Raytheon</h4>
-        <ul class="bullets">
-          <li>Spearheaded the elevation of code and documentation standards across the organization, ensuring the delivery of highly maintainable, scalable, and clean codebases.</li>
-          <li>Architected and deployed robust CI/CD pipeline enhancements and infrastructure-as-code (IaC) solutions, leveraging <strong>Python, Bash, Groovy,</strong> and <strong>Perl</strong>.</li>
-          <li>Served as a primary technical escalation point, troubleshooting complex software bottlenecks and resolving cross-departmental engineering challenges.</li>
-          <li>Cultivated strategic partnerships with interdisciplinary teams to modernize delivery pipelines and integrate high-impact features.</li>
-        </ul></div></li>
-      <li class="xp-row reveal" style="--d:.06s"><span class="idx">02</span><div class="xp-body">
-        <div class="xp-date">Apr 2024 — Aug 2025</div>
-        <h3>Principal DevOps Engineer — CI/CD Tools Support</h3><h4>Raytheon</h4>
-        <ul class="bullets">
-          <li>Led the support and integration projects of various development environments by implementing <strong>Ansible</strong> and <strong>Docker</strong>.</li>
-          <li>Managed and supported artifact and code repositories.</li>
-          <li>Automated infrastructure changes and deployments using Ansible, Jenkins, and cron jobs.</li>
-          <li>Led and deployed <strong>airgap LLM Infrastructure</strong> to enhance and improve engineering developments.</li>
-        </ul></div></li>
-      <li class="xp-row reveal" style="--d:.12s"><span class="idx">03</span><div class="xp-body">
-        <div class="xp-date">Sep 2022 — Apr 2024</div>
-        <h3>Senior Systems Administrator — Linux Systems</h3><h4>Raytheon</h4>
-        <ul class="bullets">
-          <li>Maintained and secured <strong>RHEL systems</strong>, ensuring compliance with cybersecurity standards.</li>
-          <li>Automated system administration tasks with Ansible, improving efficiency by <strong>25%</strong>.</li>
-          <li>Collaborated with cross-functional teams to resolve issues on highly available RHEL systems.</li>
-        </ul></div></li>
-      <li class="xp-row reveal" style="--d:.18s"><span class="idx">04</span><div class="xp-body">
-        <div class="xp-date">May 2022 — Sep 2022</div>
-        <h3>Surface Ships Software Infra Systems Engineer II</h3><h4>General Dynamics Mission Systems</h4>
-        <ul class="bullets">
-          <li>Supported and integrated software infrastructure into surface ship systems.</li>
-          <li>Created technical documentation and software packages using scripting languages.</li>
-          <li>Applied <strong>Agile methodologies</strong> to improve project management.</li>
-        </ul></div></li>
-      <li class="xp-row reveal" style="--d:.24s"><span class="idx">05</span><div class="xp-body">
-        <div class="xp-date">Jun 2020 — May 2022</div>
-        <h3>Surface Ships Software Infra Systems Engineer I</h3><h4>General Dynamics Mission Systems</h4>
-        <ul class="bullets">
-          <li>Developed detailed documentation and scripts to configure and install software.</li>
-          <li>Conducted thorough testing on software installations and configurations.</li>
-        </ul></div></li>
-      <li class="xp-row reveal" style="--d:.3s"><span class="idx">06</span><div class="xp-body">
-        <div class="xp-date">Mar 2020 — Jun 2020</div>
-        <h3>Surface Ships Systems Intern Engineer</h3><h4>General Dynamics Mission Systems</h4>
-        <ul class="bullets">
-          <li>Conducted peer reviews of technical documentation.</li>
-          <li>Tested documentation and software packages against regression standards.</li>
-        </ul></div></li>
-    </ol>
-  </div>
-</section>
-
-<!-- Education -->
-<section id="education" class="sec">
-  <div class="wrap">
-    <div class="sec-meta reveal"><span class="label">04 — Credentials</span><span class="count"><b>2</b> degrees · <b>2</b> certs</span></div>
-    <h2 class="sec-title reveal">Education &amp; Certifications</h2>
-    <div class="dual-col">
-      <div class="reveal" style="--d:.08s">
-        <div class="col-head"><span class="icon-dot"><span class="material-symbols-rounded">school</span></span>Education</div>
-        <div class="cred-card">
-          <div class="cred-entry"><span class="icon-dot"><span class="material-symbols-rounded">school</span></span><div><h3>Bachelor's — Comp. Sci &amp; Criminal Justice</h3><p>Westfield State University · 2014–2020</p></div></div>
-          <div class="cred-entry"><span class="icon-dot"><span class="material-symbols-rounded">school</span></span><div><h3>Associate's — Criminal Justice</h3><p>Holyoke Community College · 2010–2013</p></div></div>
+    <div class="sec-head reveal"><h2 class="sec-title">Skills</h2></div>
+    <div class="skills-grid">
+      <div class="skill-group reveal" style="--d:.04s">
+        <h3>Automation &amp; CI/CD</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">Ansible</span>
+          <span class="skill-tag">Docker</span>
+          <span class="skill-tag">Jenkins</span>
+          <span class="skill-tag">CI/CD</span>
         </div>
       </div>
-      <div class="reveal" style="--d:.16s">
-        <div class="col-head"><span class="icon-dot"><span class="material-symbols-rounded">verified_user</span></span>Certifications</div>
-        <div class="cred-card">
-          <div class="cred-entry"><span class="icon-dot"><span class="material-symbols-rounded">verified_user</span></span><div><h3>CompTIA Security+</h3><p>2024 — 2027</p></div></div>
-          <div class="cred-entry"><span class="icon-dot"><span class="material-symbols-rounded">model_training</span></span><div><h3>Generative AI with Large Language Models</h3><p>Deep Learning AI · 2025</p></div></div>
+      <div class="skill-group reveal" style="--d:.08s">
+        <h3>Languages</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Bash</span>
+          <span class="skill-tag">PowerShell</span>
+          <span class="skill-tag">C</span>
+          <span class="skill-tag">C++</span>
+          <span class="skill-tag">SQL</span>
+          <span class="skill-tag">Perl</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="--d:.12s">
+        <h3>Monitoring &amp; Tools</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">Grafana</span>
+          <span class="skill-tag">Log Analysis</span>
+          <span class="skill-tag">VS Code</span>
+          <span class="skill-tag">Jupyter</span>
+          <span class="skill-tag">Bitbucket</span>
+          <span class="skill-tag">GitLab</span>
+          <span class="skill-tag">GitHub</span>
+          <span class="skill-tag">JFrog</span>
+        </div>
+      </div>
+      <div class="skill-group reveal" style="--d:.16s">
+        <h3>Systems &amp; Data</h3>
+        <div class="skill-tags">
+          <span class="skill-tag">RHEL</span>
+          <span class="skill-tag">Windows Server</span>
+          <span class="skill-tag">PostgreSQL</span>
+          <span class="skill-tag">MySQL</span>
+          <span class="skill-tag">Apache HTTPD</span>
+          <span class="skill-tag">Tomcat</span>
+          <span class="skill-tag">Ollama LLM</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Experience (Grouped by Company with Total Tenure) -->
+<section id="experience" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 class="sec-title">Experience</h2></div>
+    <div class="co-list">
+
+      <!-- Raytheon -->
+      <article class="co-block reveal">
+        <div class="co-head">
+          <div class="co-name">
+            Raytheon
+            <span class="co-tenure">4+ yrs</span>
+          </div>
+          <div class="co-span">Sep 2022 — Present</div>
+        </div>
+        <ol class="role-track">
+          <li class="role-item current">
+            <div class="role-head">
+              <h3 class="role-title">Senior Software Engineer — Platform Developer</h3>
+              <span class="role-date">Aug 2025 — Present</span>
+            </div>
+            <ul class="bullets">
+              <li>Spearheaded the elevation of code and documentation standards across the organization, ensuring maintainable, scalable, and clean codebases.</li>
+              <li>Architected and deployed CI/CD pipeline enhancements and infrastructure-as-code (IaC) solutions using <strong>Python, Bash, Groovy,</strong> and <strong>Perl</strong>.</li>
+              <li>Served as a primary technical escalation point, troubleshooting software bottlenecks and resolving cross-departmental engineering challenges.</li>
+              <li>Partnered with interdisciplinary teams to modernize delivery pipelines and integrate high-impact features.</li>
+            </ul>
+          </li>
+          <li class="role-item">
+            <div class="role-head">
+              <h3 class="role-title">Principal DevOps Engineer — CI/CD Tools Support</h3>
+              <span class="role-date">Apr 2024 — Aug 2025</span>
+            </div>
+            <ul class="bullets">
+              <li>Led support and integration projects across development environments using <strong>Ansible</strong> and <strong>Docker</strong>.</li>
+              <li>Managed and supported artifact and code repositories.</li>
+              <li>Automated infrastructure changes and deployments with Ansible, Jenkins, and cron jobs.</li>
+              <li>Led and deployed <strong>air-gapped LLM infrastructure</strong> to support internal engineering workflows.</li>
+            </ul>
+          </li>
+          <li class="role-item">
+            <div class="role-head">
+              <h3 class="role-title">Senior Systems Administrator — Linux Systems</h3>
+              <span class="role-date">Sep 2022 — Apr 2024</span>
+            </div>
+            <ul class="bullets">
+              <li>Maintained and secured <strong>RHEL systems</strong> in compliance with cybersecurity standards.</li>
+              <li>Automated system administration tasks with Ansible, improving operational efficiency by <strong>25%</strong>.</li>
+              <li>Collaborated with cross-functional teams to resolve issues on highly available RHEL systems.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+      <!-- General Dynamics Mission Systems -->
+      <article class="co-block reveal" style="--d:.08s">
+        <div class="co-head">
+          <div class="co-name">
+            General Dynamics Mission Systems
+            <span class="co-tenure">2 yrs 7 mos</span>
+          </div>
+          <div class="co-span">Mar 2020 — Sep 2022</div>
+        </div>
+        <ol class="role-track">
+          <li class="role-item">
+            <div class="role-head">
+              <h3 class="role-title">Surface Ships Software Infra Systems Engineer II</h3>
+              <span class="role-date">May 2022 — Sep 2022</span>
+            </div>
+            <ul class="bullets">
+              <li>Supported and integrated software infrastructure into surface ship systems.</li>
+              <li>Created technical documentation and software packages using scripting languages.</li>
+              <li>Applied <strong>Agile methodologies</strong> to streamline project delivery.</li>
+            </ul>
+          </li>
+          <li class="role-item">
+            <div class="role-head">
+              <h3 class="role-title">Surface Ships Software Infra Systems Engineer I</h3>
+              <span class="role-date">Jun 2020 — May 2022</span>
+            </div>
+            <ul class="bullets">
+              <li>Developed detailed documentation and scripts to configure and install software.</li>
+              <li>Conducted thorough testing on software installations and configurations.</li>
+            </ul>
+          </li>
+          <li class="role-item">
+            <div class="role-head">
+              <h3 class="role-title">Surface Ships Systems Intern Engineer</h3>
+              <span class="role-date">Mar 2020 — Jun 2020</span>
+            </div>
+            <ul class="bullets">
+              <li>Conducted peer reviews of technical documentation.</li>
+              <li>Tested documentation and software packages against regression standards.</li>
+            </ul>
+          </li>
+        </ol>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- Education & Certifications -->
+<section id="education" class="sec">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2 class="sec-title">Education &amp; Certifications</h2></div>
+    <div class="cred-grid">
+      <div class="reveal" style="--d:.06s">
+        <div class="cred-col-title">Education</div>
+        <div class="cred-row">
+          <div><h3>B.S. Computer Science &amp; Criminal Justice</h3><p>Westfield State University</p></div>
+          <span class="cred-year">2014 — 2020</span>
+        </div>
+        <div class="cred-row">
+          <div><h3>A.S. Criminal Justice</h3><p>Holyoke Community College</p></div>
+          <span class="cred-year">2010 — 2013</span>
+        </div>
+      </div>
+      <div class="reveal" style="--d:.12s">
+        <div class="cred-col-title">Certifications</div>
+        <div class="cred-row">
+          <div><h3>CompTIA Security+</h3><p>CompTIA</p></div>
+          <span class="cred-year">2024 — 2027</span>
+        </div>
+        <div class="cred-row">
+          <div><h3>Generative AI with Large Language Models</h3><p>DeepLearning.AI</p></div>
+          <span class="cred-year">2025</span>
         </div>
       </div>
     </div>
@@ -758,10 +804,12 @@ img{max-width:100%;display:block}
 <!-- GitHub -->
 <section id="github" class="sec">
   <div class="wrap">
-    <div class="sec-meta reveal"><span class="label">05 — Activity</span><a class="count" href="https://github.com/infrabrew" target="_blank" rel="noopener">github.com/infrabrew ↗</a></div>
-    <h2 class="sec-title reveal">GitHub Contributions</h2>
-    <p class="sec-sub reveal">Realtime contribution calendar pulled from public GitHub activity — hover a square for details, click one to see that day's commits.</p>
-    <div class="cal-wrap reveal" style="--d:.1s">
+    <div class="sec-head reveal">
+      <h2 class="sec-title">GitHub Activity</h2>
+      <a class="sec-link" href="https://github.com/infrabrew" target="_blank" rel="noopener">github.com/infrabrew ↗</a>
+    </div>
+    <p class="sec-note reveal">Public commit history pulled live from GitHub. Click any active day to inspect its commits.</p>
+    <div class="cal-wrap reveal" style="--d:.08s">
       <div class="cal-toolbar">
         <span class="cal-live" id="calLive"><span class="live-dot"></span>Live · updated <span id="ghUpdated">—</span></span>
         <div class="cal-ranges" role="group" aria-label="Time range">
@@ -790,34 +838,38 @@ img{max-width:100%;display:block}
     </div>
   </div>
 </section>
-
-<!-- Interests -->
-<section id="interests" class="sec">
-  <div class="wrap" style="text-align:center">
-    <div class="eyebrow reveal">06 — Beyond Code</div>
-    <h2 class="sec-title reveal">Interests &amp; Hobbies</h2>
-    <div class="interest-row">
-      <div class="interest-chip reveal" style="--d:.08s"><span class="icon-dot"><span class="material-symbols-rounded">smart_toy</span></span>AI / ML Hobbyist</div>
-      <div class="interest-chip reveal" style="--d:.16s"><span class="icon-dot"><span class="material-symbols-rounded">router</span></span>Computing Homelabber</div>
-    </div>
-  </div>
-</section>
 </main>
 
 <!-- Footer / Contact -->
 <footer id="contact" class="footer">
   <div class="wrap">
-    <div class="eyebrow reveal">07 — Connect</div>
-    <h2 class="sec-title reveal">Let's Work Together</h2>
-    <p class="sec-sub reveal" style="margin-left:auto;margin-right:auto">Open to collaborations, consulting, and new opportunities.</p>
-    <div class="contact-row">
-      <a href="tel:6174802249" class="contact-card reveal" style="--d:.08s"><span class="icon-dot"><span class="material-symbols-rounded">phone_iphone</span></span><span class="cc-label">Phone</span><span class="cc-value">617-480-2249</span></a>
-      <a href="mailto:paldrichjr@gmail.com" class="contact-card reveal" style="--d:.16s"><span class="icon-dot"><span class="material-symbols-rounded">email</span></span><span class="cc-label">Email</span><span class="cc-value">paldrichjr@gmail.com</span></a>
-      <a href="https://linkedin.com/in/paldrichjr" target="_blank" rel="noopener" class="contact-card reveal" style="--d:.24s"><span class="icon-dot"><span class="material-symbols-rounded">work</span></span><span class="cc-label">LinkedIn</span><span class="cc-value">@paldrichjr</span></a>
+    <div class="contact-top reveal">
+      <div>
+        <h2 class="sec-title">Get in Touch</h2>
+        <p>Open to collaborations, consulting, and engineering conversations.</p>
+      </div>
+    </div>
+    <div class="contact-links reveal" style="--d:.08s">
+      <a href="mailto:paldrichjr@gmail.com" class="contact-item">
+        <span class="contact-k">Email</span>
+        <span class="contact-v">paldrichjr@gmail.com</span>
+      </a>
+      <a href="tel:6174802249" class="contact-item">
+        <span class="contact-k">Phone</span>
+        <span class="contact-v">617-480-2249</span>
+      </a>
+      <a href="https://linkedin.com/in/paldrichjr" target="_blank" rel="noopener" class="contact-item">
+        <span class="contact-k">LinkedIn</span>
+        <span class="contact-v">in/paldrichjr ↗</span>
+      </a>
+      <a href="https://github.com/infrabrew" target="_blank" rel="noopener" class="contact-item">
+        <span class="contact-k">GitHub</span>
+        <span class="contact-v">infrabrew ↗</span>
+      </a>
     </div>
     <div class="foot-bar">
-      <span>© 2026 Peter Aldrich Jr — engineered with precision</span>
-      <button id="toTop" class="foot-top">Back to top <span class="material-symbols-rounded" style="font-size:.9rem">arrow_upward</span></button>
+      <span>© 2026 Peter Aldrich Jr</span>
+      <button id="toTop" class="foot-top">Back to top <span class="material-symbols-rounded">arrow_upward</span></button>
     </div>
   </div>
 </footer>
@@ -877,7 +929,7 @@ function scrollToSelector(hash,duration){
   smoothScrollTo(y,duration);
 }
 
-/* ─── Theme (Lumen mechanism, persisted) ─── */
+/* ─── Theme ─── */
 var modeBtn=$('#modeBtn');
 function syncMode(){var dark=document.documentElement.getAttribute('data-theme')!=='light';modeBtn.textContent=dark?'☀ Light':'☾ Dark'}
 modeBtn.addEventListener('click',function(){
@@ -958,7 +1010,6 @@ function updateOnScroll(){
   var max=h.scrollHeight-h.clientHeight;
   var menuOpen=mobPanel.classList.contains('open');
 
-  /* Hysteresis prevents flicker at the top edge */
   if(menuOpen){barVisible=true}
   else if(y>40){barVisible=true}
   else if(y<20){barVisible=false}
@@ -1010,36 +1061,6 @@ else{
     else{typed.textContent=r.slice(0,ci-1);ci--;if(!ci){del=false;ri=(ri+1)%roles.length;setTimeout(loop,380);return}setTimeout(loop,26)}
   })();
 }
-
-/* ─── Skill filter (Lumen search UX) ─── */
-var input=$('#skillInput'),clearBtn=$('#skillClear');
-var chips=$$('#skillChips .chip');
-var tags=$$('#tagCloud .tag-pill:not(.current)');
-var countEl=$('#skillCount'),emptyEl=$('#skillEmpty');
-var activeCat='all',query='';
-function applyFilter(){
-  var shown=0;
-  tags.forEach(function(t){
-    var ok=(activeCat==='all'||t.dataset.cat===activeCat)&&t.textContent.toLowerCase().indexOf(query)!==-1;
-    t.classList.toggle('hide',!ok);
-    if(ok){shown++;if(!reduced){t.style.animation='none';void t.offsetWidth;t.style.animation='';t.style.animationDelay=Math.min(shown,14)*22+'ms'}}
-  });
-  countEl.textContent=String(shown);
-  emptyEl.hidden=shown!==0;
-  clearBtn.classList.toggle('visible',!!input.value);
-}
-var deb;
-input.addEventListener('input',function(){clearTimeout(deb);deb=setTimeout(function(){query=input.value.trim().toLowerCase();applyFilter()},120)});
-clearBtn.addEventListener('click',function(){input.value='';query='';applyFilter();input.focus()});
-chips.forEach(function(c){c.addEventListener('click',function(){
-  chips.forEach(function(x){x.classList.remove('active')});
-  c.classList.add('active');activeCat=c.dataset.cat;applyFilter();
-})});
-document.addEventListener('keydown',function(e){
-  var tag=document.activeElement?document.activeElement.tagName:'';
-  if(e.key==='/'&&tag!=='INPUT'&&tag!=='TEXTAREA'){e.preventDefault();input.focus();input.select()}
-  if(e.key==='Escape'&&document.activeElement===input){input.value='';query='';applyFilter();input.blur()}
-});
 
 /* ─── Back to top with smooth launch transition ─── */
 var toTopBtn=$('#toTop');
