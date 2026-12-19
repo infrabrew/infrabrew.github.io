@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Basalt Container — Blackwell Inference Stack</title>
+<meta name="description" content="Self-contained showcase, interactive tutorial hub, and editorial site for the basalt_container repo: Blackwell sm_120 Basalt inference engine + context-optimization proxy sidecar." />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script>
+tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        bg: 'rgb(var(--bg) / <alpha-value>)',
+        s1: 'rgb(var(--s1) / <alpha-value>)',
+        s2: 'rgb(var(--s2) / <alpha-value>)',
+        s3: 'rgb(var(--s3) / <alpha-value>)',
+        ink: 'rgb(var(--text) / <alpha-value>)',
+        muted: 'rgb(var(--muted) / <alpha-value>)',
+        accent: 'rgb(var(--accent) / <alpha-value>)',
+        ember: 'rgb(var(--ember) / <alpha-value>)',
+        line: 'rgb(var(--border) / <alpha-value>)',
+      },
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        serif: ['Newsreader', 'Georgia', 'serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      transitionTimingFunction: {
+        swift: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        glide: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+      borderRadius: { '4xl': '2rem', '5xl': '2.5rem' },
+    },
+  },
+};
+</script>
+<style>
+:root {
+  --bg: 11 15 20; --s1: 16 22 29; --s2: 22 30 39; --s3: 29 39 51;
+  --text: 233 238 244; --muted: 150 162 177; --accent: 124 193 67;
+  --ember: 232 163 61; --border: 255 255 255; --code-bg: 12 17 23;
+}
+html.light {
+  --bg: 247 246 243; --s1: 255 255 255; --s2: 244 243 239; --s3: 234 232 226;
+  --text: 23 27 33; --muted: 92 102 115; --accent: 74 118 28;
+  --ember: 173 106 18; --border: 0 0 0; --code-bg: 240 239 233;
+}
+html { scroll-behavior: smooth; }
+body { background: rgb(var(--bg)); color: rgb(var(--text)); }
+/* subtle surface grain */
+.grain::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+/* glass surfaces */
+.glass { background: rgb(var(--s1) / .72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+/* scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--border) / .22) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--border) / .18); border-radius: 99px; }
+*::-webkit-scrollbar-thumb:hover { background: rgb(var(--border) / .32); }
+*::-webkit-scrollbar-track { background: transparent; }
+/* reveal choreography */
+.reveal { opacity: 0; transform: translateY(22px) scale(.985); transition: opacity .7s cubic-bezier(0.22,1,0.36,1), transform .7s cubic-bezier(0.22,1,0.36,1); }
+.reveal.revealed { opacity: 1; transform: none; }
+.reveal-d1 { transition-delay: .06s; } .reveal-d2 { transition-delay: .12s; } .reveal-d3 { transition-delay: .18s; }
+/* focus rings */
+:focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; border-radius: 6px; }
+/* code blocks */
+pre.code {
+  background: rgb(var(--code-bg)); border: 1px solid rgb(var(--border) / .08);
+  border-radius: 14px; padding: 1rem 1.1rem; overflow-x: auto; font-size: .82rem; line-height: 1.6;
+}
+pre.code .c { color: rgb(var(--muted)); }
+pre.code .k { color: rgb(var(--accent)); }
+pre.code .s { color: rgb(var(--ember)); }
+/* editorial prose */
+.prose-ed { font-family: Newsreader, Georgia, serif; font-size: 1.12rem; line-height: 1.75; }
+.prose-ed h2 { font-family: Newsreader, Georgia, serif; font-weight: 600; font-size: 1.6rem; margin: 2.2rem 0 .8rem; letter-spacing: -.01em; }
+.prose-ed h3 { font-family: Inter, sans-serif; font-weight: 600; font-size: 1.05rem; margin: 1.6rem 0 .5rem; }
+.prose-ed p { margin: .9rem 0; }
+.prose-ed ul, .prose-ed ol { margin: .9rem 0; padding-left: 1.4rem; }
+.prose-ed li { margin: .4rem 0; list-style: disc; }
+.prose-ed ol li { list-style: decimal; }
+.prose-ed strong { font-weight: 600; }
+.prose-ed a { color: rgb(var(--accent)); text-decoration: underline; text-underline-offset: 3px; }
+.prose-ed code { font-family: "JetBrains Mono", monospace; font-size: .82em; background: rgb(var(--border) / .08); padding: .12em .4em; border-radius: 6px; }
+.prose-ed pre { margin: 1.2rem 0; }
+.prose-ed blockquote { border-left: 3px solid rgb(var(--accent) / .6); padding-left: 1rem; margin: 1.2rem 0; color: rgb(var(--muted)); font-style: italic; }
+.prose-ed table { width: 100%; border-collapse: collapse; margin: 1.2rem 0; font-family: Inter, sans-serif; font-size: .9rem; }
+.prose-ed th, .prose-ed td { border: 1px solid rgb(var(--border) / .12); padding: .5rem .7rem; text-align: left; }
+.prose-ed th { background: rgb(var(--border) / .05); font-weight: 600; }
+/* drawer + overlay motion */
+.drawer { transition: transform .5s cubic-bezier(0.16,1,0.3,1); }
+.overlay { transition: opacity .35s ease; }
+/* nav rail link active */
+.rail-link.active { color: rgb(var(--text)); background: rgb(var(--border) / .07); }
+.rail-link.active .rail-dot { background: rgb(var(--accent)); }
+/* chip */
+.chip { transition: all .2s cubic-bezier(0.22,1,0.36,1); }
+.chip.active { background: rgb(var(--accent)); color: rgb(var(--bg)); border-color: transparent; }
+/* tab underline */
+.tab-btn { position: relative; }
+.tab-btn.active::after { content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px; background: rgb(var(--accent)); border-radius:2px; }
+/* accordion */
+.acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(0.22,1,0.36,1); }
+.acc-body > div { overflow: hidden; }
+.acc.open .acc-body { grid-template-rows: 1fr; }
+.acc.open .acc-icon { transform: rotate(45deg); }
+.acc-icon { transition: transform .3s cubic-bezier(0.22,1,0.36,1); }
+/* arch node */
+.arch-node { transition: all .25s cubic-bezier(0.22,1,0.36,1); cursor: pointer; }
+.arch-node:hover { transform: translateY(-2px); }
+.arch-node.selected { border-color: rgb(var(--accent)) !important; box-shadow: 0 0 0 1px rgb(var(--accent) / .5), 0 8px 30px rgb(var(--accent) / .12); }
+/* toast */
+.toast { animation: toastIn .35s cubic-bezier(0.22,1,0.36,1); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(.96);} to { opacity:1; transform:none; } }
+/* pulse dot */
+.pulse { position: relative; }
+.pulse::after { content:""; position:absolute; inset:-4px; border-radius:99px; border:1px solid rgb(var(--accent) / .5); animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 0% { transform: scale(.6); opacity:.8;} 100% { transform: scale(1.6); opacity:0;} }
+/* reading progress */
+#read-progress { transition: width .1s linear; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
+}
+</style>
+</head>
+<body class="grain font-sans antialiased selection:bg-accent/30">
+
+<!-- ===== Command Palette ===== -->
+<div id="palette-overlay" class="overlay fixed inset-0 z-[90] bg-black/60 opacity-0 pointer-events-none" aria-hidden="true">
+  <div class="max-w-xl mx-auto mt-[12vh] px-4">
+    <div class="glass rounded-2xl border border-line/10 shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-line/10">
+        <svg class="w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="palette-input" type="text" placeholder="Search steps, settings, commands, articles…" class="flex-1 bg-transparent outline-none text-sm placeholder:text-muted" aria-label="Command palette search" />
+        <kbd class="text-[10px] font-mono text-muted border border-line/15 rounded px-1.5 py-0.5">esc</kbd>
+      </div>
+      <div id="palette-results" class="max-h-[50vh] overflow-y-auto py-2" role="listbox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Reading Drawer ===== -->
+<div id="drawer-overlay" class="overlay fixed inset-0 z-[80] bg-black/60 opacity-0 pointer-events-none" aria-hidden="true"></div>
+<aside id="drawer" class="drawer fixed top-0 right-0 h-full w-full max-w-3xl z-[85] bg-bg border-l border-line/10 translate-x-full flex flex-col" role="dialog" aria-modal="true" aria-label="Article reader">
+  <div class="h-1 w-full bg-line/10 shrink-0"><div id="read-progress" class="h-full bg-accent w-0"></div></div>
+  <div class="flex items-center justify-between px-5 py-3 border-b border-line/10 shrink-0">
+    <div id="drawer-meta" class="text-xs text-muted font-mono truncate"></div>
+    <button id="drawer-close" class="p-2 rounded-lg hover:bg-line/10 transition-colors" aria-label="Close article">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="flex-1 overflow-y-auto" id="drawer-scroll">
+    <div class="max-w-2xl mx-auto px-6 py-10">
+      <div id="drawer-toc" class="mb-8 p-4 rounded-xl bg-s1 border border-line/10 text-sm hidden"></div>
+      <article id="drawer-body" class="prose-ed"></article>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== Toast ===== -->
+<div id="toast-root" class="fixed bottom-24 right-5 z-[95] flex flex-col gap-2 items-end" aria-live="polite"></div>
+
+<!-- ===== Left Navigation Rail (Spotify pillar) ===== -->
+<nav id="rail" class="fixed left-0 top-0 h-full w-60 z-40 glass border-r border-line/10 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-50 ease-swift" aria-label="Primary">
+  <div class="px-5 pt-6 pb-4">
+    <a href="#hero" class="flex items-center gap-2.5 group">
+      <span class="w-8 h-8 rounded-lg bg-accent/15 border border-accent/30 grid place-items-center pulse">
+        <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 3-4 6 4 6-4 6"/><path d="M16 3h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2"/><path d="M12 9v6"/></svg>
+      </span>
+      <span class="font-semibold tracking-tight">basalt_container</span>
+    </a>
+    <p class="text-[11px] text-muted mt-2 font-mono">sm_120 · Blackwell · v0.8.0+</p>
+  </div>
+  <div class="px-3 flex-1 overflow-y-auto">
+    <p class="px-2 pt-3 pb-1.5 text-[10px] uppercase tracking-widest text-muted">Navigate</p>
+    <a href="#hero" data-spy="hero" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span>Overview</a>
+    <a href="#architecture" data-spy="architecture" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span>Architecture Map</a>
+    <p class="px-2 pt-5 pb-1.5 text-[10px] uppercase tracking-widest text-muted">Learning Playlist</p>
+    <a href="#step-1" data-spy="step-1" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span><span class="font-mono text-[11px] text-muted">01</span>Installation</a>
+    <a href="#step-2" data-spy="step-2" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span><span class="font-mono text-[11px] text-muted">02</span>Configuration</a>
+    <a href="#step-3" data-spy="step-3" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span><span class="font-mono text-[11px] text-muted">03</span>Settings &amp; Tuning</a>
+    <a href="#step-4" data-spy="step-4" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span><span class="font-mono text-[11px] text-muted">04</span>Running Tests</a>
+    <p class="px-2 pt-5 pb-1.5 text-[10px] uppercase tracking-widest text-muted">Editorial &amp; News</p>
+    <a href="#articles" data-spy="articles" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span>Articles</a>
+    <p class="px-2 pt-5 pb-1.5 text-[10px] uppercase tracking-widest text-muted">Reference</p>
+    <a href="#quickref" data-spy="quickref" class="rail-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-muted hover:text-ink hover:bg-line/5 transition-colors"><span class="rail-dot w-1.5 h-1.5 rounded-full bg-line/30"></span>Quick Reference</a>
+  </div>
+  <div class="p-3 border-t border-line/10 flex items-center gap-2">
+    <button id="palette-btn" class="flex-1 flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-muted hover:bg-line/5 border border-line/10 transition-colors" aria-label="Open command palette">
+      <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      Search <kbd class="ml-auto font-mono text-[10px]">⌘K</kbd>
+    </button>
+    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-line/5 border border-line/10 transition-colors" aria-label="Toggle dark / light theme">
+      <svg id="icon-moon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg id="icon-sun" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    </button>
+  </div>
+</nav>
+<button id="rail-open" class="lg:hidden fixed top-4 left-4 z-50 p-2.5 rounded-xl glass border border-line/10" aria-label="Open navigation">
+  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+</button>
+<div id="rail-scrim" class="lg:hidden fixed inset-0 z-30 bg-black/50 opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+<main class="lg:pl-60 relative z-10 pb-28">
+<!-- ===== HERO (Apple pillar) ===== -->
+<section id="hero" class="min-h-[92vh] flex flex-col justify-center px-6 md:px-12 lg:px-20 pt-24 pb-16 max-w-7xl mx-auto">
+  <div class="reveal">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-s1 border border-line/10 text-xs text-muted mb-8">
+      <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+      <span class="font-mono">infrabrew/basalt_container</span>
+      <span class="text-line/30">·</span>
+      <span>master · 8 commits</span>
+    </div>
+    <h1 class="font-serif text-5xl md:text-7xl lg:text-8xl font-medium leading-[0.98] tracking-tight max-w-5xl">
+      A Blackwell inference stack that<br />
+      <span class="text-accent italic">just runs.</span>
+    </h1>
+    <p class="mt-8 text-lg md:text-xl text-muted max-w-2xl leading-relaxed">
+      A self-contained Docker deployment for the <strong class="text-ink font-semibold">Basalt</strong>
+      <code class="font-mono text-[0.85em] text-accent">sm_120</code> inference engine — paired with a hardened
+      context-optimization proxy, automatic multi-model discovery, and a 7-stage host installer.
+      One repo, one compose file, one command.
+    </p>
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a href="#step-1" class="px-6 py-3.5 rounded-full bg-accent text-bg font-semibold text-sm hover:opacity-90 transition-opacity inline-flex items-center gap-2">
+        Start Quickstart
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#articles" class="px-6 py-3.5 rounded-full bg-s2 border border-line/10 font-semibold text-sm hover:bg-s3 transition-colors inline-flex items-center gap-2">
+        Explore Articles
+      </a>
+      <a href="https://github.com/infrabrew/basalt_container" target="_blank" rel="noopener" class="px-6 py-3.5 rounded-full bg-s2 border border-line/10 font-semibold text-sm hover:bg-s3 transition-colors inline-flex items-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.5 2.87 8.32 6.84 9.67.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.67.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05a9.4 9.4 0 0 1 5 0c1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.48A10.02 10.02 0 0 0 22 12.26C22 6.58 17.52 2 12 2Z"/></svg>
+        View Repo
+      </a>
+    </div>
+  </div>
+  <!-- stat strip -->
+  <div class="mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 reveal reveal-d2">
+    <div class="p-5 rounded-2xl bg-s1 border border-line/10">
+      <div class="text-3xl font-semibold tracking-tight">2</div>
+      <div class="text-xs text-muted mt-1">Endpoints — <span class="font-mono">:8080</span> direct · <span class="font-mono">:8081</span> proxy</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-s1 border border-line/10">
+      <div class="text-3xl font-semibold tracking-tight">9</div>
+      <div class="text-xs text-muted mt-1">Model architectures auto-discovered</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-s1 border border-line/10">
+      <div class="text-3xl font-semibold tracking-tight">131k</div>
+      <div class="text-xs text-muted mt-1">Token context window (<span class="font-mono">131072</span>)</div>
+    </div>
+    <div class="p-5 rounded-2xl bg-s1 border border-line/10">
+      <div class="text-3xl font-semibold tracking-tight">fp8</div>
+      <div class="text-xs text-muted mt-1">E4M3FN KV cache, KLD <span class="font-mono">0.0066</span> vs int8</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== BENTO OVERVIEW ===== -->
+<section id="overview" class="px-6 md:px-12 lg:px-20 py-20 max-w-7xl mx-auto">
+  <div class="reveal">
+    <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-3">What &amp; Why</p>
+    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight max-w-3xl">Everything the README promises, in one place.</h2>
+    <p class="text-muted mt-4 max-w-2xl">Six capabilities extracted directly from the tracked repo — no invented features, no placeholder text.</p>
+  </div>
+  <div class="mt-12 grid grid-cols-1 md:grid-cols-6 gap-4">
+    <div class="reveal md:col-span-4 p-8 rounded-3xl bg-s1 border border-line/10 relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-64 h-64 bg-accent/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3"></div>
+      <div class="relative">
+        <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 mb-5">
+          <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h6M16 12h6M12 2v6M12 16v6"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        <h3 class="text-xl font-semibold tracking-tight">Dual endpoints, zero config edits</h3>
+        <p class="text-muted mt-2 text-sm leading-relaxed max-w-xl">
+          <span class="font-mono text-ink">:8080</span> serves the raw Basalt OpenAI / Anthropic / llama.cpp-compatible API + Web UI with untouched 131k prompts.
+          <span class="font-mono text-ink">:8081</span> fronts a FastAPI + httpx sidecar that prunes logs idempotently and compacts at watermarks — then forwards to <span class="font-mono text-ink">basalt:8080</span>.
+        </p>
+      </div>
+    </div>
+    <div class="reveal reveal-d1 md:col-span-2 p-8 rounded-3xl bg-s1 border border-line/10">
+      <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-ember/15 border border-ember/30 mb-5">
+        <svg class="w-5 h-5 text-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+      </span>
+      <h3 class="text-lg font-semibold tracking-tight">Multi-model auto-discovery</h3>
+      <p class="text-muted mt-2 text-sm leading-relaxed">Drop any <span class="font-mono text-ink">.basalt</span> pack into <span class="font-mono text-ink">./models/</span>, restart, and it appears in the switcher + <span class="font-mono text-ink">/v1/models</span>.</p>
+    </div>
+    <div class="reveal md:col-span-2 p-8 rounded-3xl bg-s1 border border-line/10">
+      <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 mb-5">
+        <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 7v10M12 7v6M17 7v10"/></svg>
+      </span>
+      <h3 class="text-lg font-semibold tracking-tight">Blackwell fastpath</h3>
+      <p class="text-muted mt-2 text-sm leading-relaxed">Compile-time <span class="font-mono text-ink">-DBASALT_SINGLE_GPU_FASTPATH=1</span> + <span class="font-mono text-ink">-DBASALT_BLACKWELL_EP2=1</span> for 2× <span class="font-mono text-ink">sm_120</span> P2P, with 5 granular NVTX ranges.</p>
+    </div>
+    <div class="reveal reveal-d1 md:col-span-4 p-8 rounded-3xl bg-s1 border border-line/10">
+      <div class="flex items-start gap-5">
+        <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-ember/15 border border-ember/30 shrink-0">
+          <svg class="w-5 h-5 text-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+        </span>
+        <div>
+          <h3 class="text-lg font-semibold tracking-tight">Hardened proxy sidecar</h3>
+          <p class="text-muted mt-2 text-sm leading-relaxed">
+            <span class="font-mono text-ink">read_only</span> rootfs, <span class="font-mono text-ink">cap_drop: ALL</span>, <span class="font-mono text-ink">no-new-privileges</span>, non-root UID 10001, <span class="font-mono text-ink">tmpfs /tmp</span> (noexec, 64m), <span class="font-mono text-ink">mem_limit 1g</span>, <span class="font-mono text-ink">pids_limit 128</span>, <span class="font-mono text-ink">cpus 2.0</span>. Fails open — an optimizer error never breaks inference.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="reveal md:col-span-3 p-8 rounded-3xl bg-s1 border border-line/10">
+      <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-accent/15 border border-accent/30 mb-5">
+        <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+      </span>
+      <h3 class="text-lg font-semibold tracking-tight">7-stage installer</h3>
+      <p class="text-muted mt-2 text-sm leading-relaxed"><span class="font-mono text-ink">install.sh</span> validates the host, isolates <span class="font-mono text-ink">sm_120</span> GPUs, installs Docker + NVIDIA CTK, applies reversible kernel/memlock/THP/HugePage tuning, builds images, runs <span class="font-mono text-ink">basalt doctor</span>, and health-checks <span class="font-mono text-ink">:8080</span>/<span class="font-mono text-ink">:8081</span>.</p>
+    </div>
+    <div class="reveal reveal-d1 md:col-span-3 p-8 rounded-3xl bg-s1 border border-line/10">
+      <span class="inline-grid place-items-center w-10 h-10 rounded-xl bg-ember/15 border border-ember/30 mb-5">
+        <svg class="w-5 h-5 text-ember" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      </span>
+      <h3 class="text-lg font-semibold tracking-tight">Verified performance</h3>
+      <p class="text-muted mt-2 text-sm leading-relaxed">Prefill <span class="text-accent font-semibold">+4.6% / +7.1% / +8.1%</span> at 40k/92k/128k; greedy parity <span class="font-mono text-ink">237/237</span> resident &amp; <span class="font-mono text-ink">242/242</span> spilled; <span class="font-mono text-ink">163/163</span> CPU tests; <span class="font-mono text-ink">compute-sanitizer</span> 0 errors.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ARCHITECTURE MAP ===== -->
+<section id="architecture" class="px-6 md:px-12 lg:px-20 py-20 max-w-7xl mx-auto">
+  <div class="reveal">
+    <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Interactive</p>
+    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight">Architecture &amp; data flow.</h2>
+    <p class="text-muted mt-4 max-w-2xl">Click any node to see its role and the file that defines it. Derived from the README mermaid diagram + <span class="font-mono text-ink">docker-compose.yaml</span>.</p>
+  </div>
+  <div class="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 reveal">
+      <div class="p-6 md:p-8 rounded-3xl bg-s1 border border-line/10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <!-- clients column -->
+          <div class="flex flex-col gap-4">
+            <button class="arch-node text-left p-4 rounded-2xl bg-s2 border border-line/10" data-node="direct">
+              <div class="text-xs text-muted font-mono mb-1">Client A</div>
+              <div class="font-semibold text-sm">Direct Client</div>
+              <div class="text-[11px] text-muted mt-1">Unsloth Studio · Web UI · coding agents</div>
+            </button>
+            <button class="arch-node text-left p-4 rounded-2xl bg-s2 border border-line/10" data-node="agent">
+              <div class="text-xs text-muted font-mono mb-1">Client B</div>
+              <div class="font-semibold text-sm">Long-Session Agent</div>
+              <div class="text-[11px] text-muted mt-1">Tool-heavy · log-heavy loops</div>
+            </button>
+          </div>
+          <!-- middle column -->
+          <div class="flex flex-col gap-4 justify-center">
+            <button class="arch-node text-left p-4 rounded-2xl bg-s2 border border-line/10" data-node="proxy">
+              <div class="text-xs text-muted font-mono mb-1">:8081</div>
+              <div class="font-semibold text-sm">basalt-proxy</div>
+              <div class="text-[11px] text-muted mt-1">FastAPI + httpx · prune + watermark</div>
+            </button>
+            <div class="text-center text-muted text-lg">↓ <span class="text-[10px] font-mono">localhost:8080</span></div>
+            <button class="arch-node text-left p-4 rounded-2xl bg-accent/10 border border-accent/30" data-node="basalt">
+              <div class="text-xs text-accent font-mono mb-1">:8080</div>
+              <div class="font-semibold text-sm">basalt</div>
+              <div class="text-[11px] text-muted mt-1">sm_120 fastpath · BASALT_MODELS=all · --kv fp8</div>
+            </button>
+          </div>
+          <!-- resources column -->
+          <div class="flex flex-col gap-4 justify-center">
+            <button class="arch-node text-left p-4 rounded-2xl bg-s2 border border-line/10" data-node="models">
+              <div class="text-xs text-muted font-mono mb-1">bind mount</div>
+              <div class="font-semibold text-sm">./models → /models</div>
+              <div class="text-[11px] text-muted mt-1">auto-discovered *.basalt packs</div>
+            </button>
+            <button class="arch-node text-left p-4 rounded-2xl bg-s2 border border-line/10" data-node="gpu">
+              <div class="text-xs text-muted font-mono mb-1">NVIDIA_VISIBLE_DEVICES</div>
+              <div class="font-semibold text-sm">RTX PRO 4000 Blackwell</div>
+              <div class="text-[11px] text-muted mt-1">sm_120 · 24 GiB · isolated</div>
+            </button>
+          </div>
+        </div>
+        <div class="mt-6 pt-6 border-t border-line/10 grid grid-cols-2 md:grid-cols-4 gap-3 text-[11px] text-muted font-mono">
+          <div>entrypoint.py → <span class="text-ink">/tmp/basalt_config.json</span></div>
+          <div>os.execvp → <span class="text-ink">basalt serve</span> (PID 1)</div>
+          <div>pull_policy: <span class="text-ink">never</span></div>
+          <div>network: <span class="text-ink">basalt_default</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="reveal reveal-d1">
+      <div id="arch-detail" class="p-6 rounded-3xl bg-s1 border border-line/10 h-full">
+        <div class="text-xs uppercase tracking-widest text-muted mb-3">Node detail</div>
+        <h3 id="arch-title" class="text-xl font-semibold tracking-tight">Select a node</h3>
+        <p id="arch-role" class="text-muted text-sm mt-3 leading-relaxed">Click any box in the diagram to read its role, the port it binds, and the repo file that defines it.</p>
+        <div id="arch-file" class="mt-4 hidden">
+          <div class="text-[10px] uppercase tracking-widest text-muted mb-1.5">Defined in</div>
+          <code id="arch-file-name" class="font-mono text-xs text-accent"></code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== LEARNING PLAYLIST ===== -->
+<section id="playlist" class="px-6 md:px-12 lg:px-20 py-20 max-w-7xl mx-auto">
+  <div class="reveal">
+    <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Learning Playlist</p>
+    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight">Four tracks, start to verified.</h2>
+    <p class="text-muted mt-4 max-w-2xl">Numbered interactive tracks with estimated times. Check them off — progress persists to <span class="font-mono text-ink">localStorage</span> and drives the docked bar below.</p>
+  </div>
+
+  <!-- STEP 01 -->
+  <article id="step-1" class="step mt-12 scroll-mt-8" data-step="1" data-title="Installation" data-cmd="./install.sh --dry-run">
+    <div class="reveal p-6 md:p-8 rounded-3xl bg-s1 border border-line/10">
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <span class="font-mono text-4xl font-semibold text-accent/40">01</span>
+        <div class="flex-1 min-w-[200px]">
+          <h3 class="text-2xl font-semibold tracking-tight">Installation</h3>
+          <p class="text-muted text-sm mt-1">Prerequisites, the automated installer, manual compose, model download, and GGUF conversion.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-muted font-mono px-2.5 py-1 rounded-full bg-s2 border border-line/10">~10 min</span>
+          <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 rounded accent-[rgb(var(--accent))]" data-step-check="1" />
+            Done
+          </label>
+        </div>
+      </div>
+      <!-- Prereqs -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-8">
+        <div class="p-4 rounded-2xl bg-s2 border border-line/10 text-sm"><span class="text-accent font-semibold">OS</span> — Ubuntu 22.04 / 24.04 (or Debian) <span class="font-mono text-ink">x86_64</span> with <span class="font-mono text-ink">sudo</span>.</div>
+        <div class="p-4 rounded-2xl bg-s2 border border-line/10 text-sm"><span class="text-accent font-semibold">GPU</span> — 1–2× NVIDIA Blackwell (<span class="font-mono text-ink">sm_120</span>, CC 12.0+), driver CUDA 13.0+ (verified <span class="font-mono text-ink">580.178.04</span>).</div>
+        <div class="p-4 rounded-2xl bg-s2 border border-line/10 text-sm"><span class="text-accent font-semibold">Disk</span> — ≥ 60 GiB free (~3.1 GiB images + 18–35 GiB per model).</div>
+        <div class="p-4 rounded-2xl bg-s2 border border-line/10 text-sm"><span class="text-accent font-semibold">Toolkit</span> — Docker + NVIDIA Container Toolkit, auto-installed by <span class="font-mono text-ink">install.sh</span>.</div>
+      </div>
+      <!-- Install switcher -->
+      <div class="border-b border-line/10 flex gap-1 overflow-x-auto" role="tablist" aria-label="Installation method">
+        <button class="tab-btn active px-4 py-2.5 text-sm font-medium text-muted whitespace-nowrap" data-tab="auto" role="tab">Automated · install.sh</button>
+        <button class="tab-btn px-4 py-2.5 text-sm font-medium text-muted whitespace-nowrap" data-tab="manual" role="tab">Manual · Compose</button>
+        <button class="tab-btn px-4 py-2.5 text-sm font-medium text-muted whitespace-nowrap" data-tab="download" role="tab">Download model</button>
+        <button class="tab-btn px-4 py-2.5 text-sm font-medium text-muted whitespace-nowrap" data-tab="convert" role="tab">Convert GGUF</button>
+      </div>
+      <div class="mt-5 space-y-4">
+        <div class="tab-panel" data-panel="auto">
+          <p class="text-sm text-muted mb-3">Preview first, then apply. <span class="font-mono text-ink">install.sh</span> refuses to touch <span class="font-mono text-ink">/opt/basalt</span> when run from elsewhere.</p>
+          <pre class="code"><span class="c"># Preview all actions without modifying the host</span>
+./install.sh --dry-run
+
+<span class="c"># Apply kernel/memlock/THP/persistence tuning + 8 GiB HugePages (skip rebuild)</span>
+./install.sh --skip-build --hugepages-gb 8
+
+<span class="c"># Fresh single-Blackwell install + copy model + build + start + health-check</span>
+./install.sh --copy-model /path/to/Qwen4-35B-A3B-NVFP4.basalt --up
+
+<span class="c"># Fresh dual-Blackwell (2x sm_120, EP=2 peer mode)</span>
+./install.sh --topology ep2 --hugepages-gb 8 --copy-model /path/to/Qwen4-35B-A3B-NVFP4.basalt --force-env --up</pre>
+          <button class="copy-btn mt-3 text-xs px-3 py-1.5 rounded-lg bg-s2 border border-line/10 hover:bg-s3 transition-colors inline-flex items-center gap-1.5" data-copy="./install.sh --dry-run">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy
+          </button>
+        </div>
+        <div class="tab-panel hidden" data-panel="manual">
+          <p class="text-sm text-muted mb-3">Build once (or after changing <span class="font-mono text-ink">BASALT_MODELS</span> / Dockerfile / entrypoint.py), then start. <span class="font-mono text-ink">pull_policy: never</span> keeps local images from hitting Docker Hub.</p>
+          <pre class="code"><span class="c"># Build both local images</span>
+sudo docker compose build
+
+<span class="c"># Start / apply .env edits (no rebuild)</span>
+sudo docker compose up -d
+
+<span class="c"># Verify containers, models, and proxy health</span>
+sudo docker compose ps
+curl -fsS http://127.0.0.1:8080/v1/models
+curl -fsS http://127.0.0.1:8081/proxy/health
+curl -fsS http://127.0.0.1:8081/v1/models</pre>
+          <button class="copy-btn mt-3 text-xs px-3 py-1.5 rounded-lg bg-s2 border border-line/10 hover:bg-s3 transition-colors inline-flex items-center gap-1.5" data-copy="sudo docker compose build && sudo docker compose up -d">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy
+          </button>
+        </div>
+        <div class="tab-panel hidden" data-panel="download">
+          <p class="text-sm text-muted mb-3"><span class="font-mono text-ink">download.py</span> wraps the HF CLI with injection/traversal validation and non-blocking collision-skip.</p>
+          <pre class="code">python download.py jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt
+python download.py jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --restart
+python download.py owner/repo model.basalt --models-dir /data/models</pre>
+          <button class="copy-btn mt-3 text-xs px-3 py-1.5 rounded-lg bg-s2 border border-line/10 hover:bg-s3 transition-colors inline-flex items-center gap-1.5" data-copy="python download.py jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --restart">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy
+          </button>
+        </div>
+        <div class="tab-panel hidden" data-panel="convert">
+          <p class="text-sm text-muted mb-3">Basalt supports 9 architectures. Place the <span class="font-mono text-ink">.gguf</span> (all shards + optional <span class="font-mono text-ink">mmproj.gguf</span>) in <span class="font-mono text-ink">./models/</span>, then convert inside the container.</p>
+          <pre class="code">sudo docker compose run --rm --no-deps --entrypoint /opt/basalt/.venv/bin/python basalt \
+  /opt/basalt/tools/convert/convert.py \
+  --gguf /models/YOUR-MODEL.gguf \
+  --out /models/YOUR-MODEL.basalt \
+  --compat-bf16</pre>
+          <p class="text-xs text-muted mt-3">For a <strong class="text-ink">Qwen4-35B-A3B GGUF</strong>, add <span class="font-mono text-ink">--sections-from /models/Qwen4-35B-A3B-NVFP4.basalt</span> to copy the DFlash 2 + MTP drafters and vision tower byte-for-byte (1.5×–3× faster decode).</p>
+          <button class="copy-btn mt-3 text-xs px-3 py-1.5 rounded-lg bg-s2 border border-line/10 hover:bg-s3 transition-colors inline-flex items-center gap-1.5" data-copy="sudo docker compose run --rm --no-deps --entrypoint /opt/basalt/.venv/bin/python basalt /opt/basalt/tools/convert/convert.py --gguf /models/YOUR-MODEL.gguf --out /models/YOUR-MODEL.basalt --compat-bf16">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- STEP 02 -->
+  <article id="step-2" class="step mt-8 scroll-mt-8" data-step="2" data-title="Configuration" data-cmd="sudo docker compose config">
+    <div class="reveal p-6 md:p-8 rounded-3xl bg-s1 border border-line/10">
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <span class="font-mono text-4xl font-semibold text-accent/40">02</span>
+        <div class="flex-1 min-w-[200px]">
+          <h3 class="text-2xl font-semibold tracking-tight">Configuration</h3>
+          <p class="text-muted text-sm mt-1">Every real env var from <span class="font-mono text-ink">docker-compose.yaml</span>, <span class="font-mono text-ink">entrypoint.py</span>, and <span class="font-mono text-ink">proxy/config.py</span> — searchable, filterable, and generatable.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-muted font-mono px-2.5 py-1 rounded-full bg-s2 border border-line/10">~15 min</span>
+          <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 rounded accent-[rgb(var(--accent))]" data-step-check="2" />
+            Done
+          </label>
+        </div>
+      </div>
+      <!-- Config explorer -->
+      <div class="flex flex-wrap items-center gap-3 mb-4">
+        <div class="flex-1 min-w-[220px] relative">
+          <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="config-search" type="text" placeholder="Filter settings by name or description…" class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-s2 border border-line/10 text-sm outline-none focus:border-accent/50 transition-colors" aria-label="Search configuration settings" />
+        </div>
+        <div id="config-groups" class="flex flex-wrap gap-2" role="group" aria-label="Filter by group"></div>
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-line/10">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="text-left text-[11px] uppercase tracking-wider text-muted border-b border-line/10 bg-s2/50">
+              <th class="px-4 py-3 font-medium">Setting</th>
+              <th class="px-4 py-3 font-medium">Default</th>
+              <th class="px-4 py-3 font-medium">Type</th>
+              <th class="px-4 py-3 font-medium">Req</th>
+              <th class="px-4 py-3 font-medium">Description</th>
+            </tr>
+          </thead>
+          <tbody id="config-tbody"></tbody>
+        </table>
+      </div>
+      <p id="config-empty" class="hidden text-sm text-muted py-6 text-center">No settings match your filter.</p>
+      <!-- Live generator -->
+      <div class="mt-8 p-6 rounded-2xl bg-s2 border border-line/10">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="font-semibold text-sm">Live <span class="font-mono text-accent">.env</span> generator</h4>
+          <div class="flex gap-2">
+            <button id="gen-copy" class="text-xs px-3 py-1.5 rounded-lg bg-s1 border border-line/10 hover:bg-s3 transition-colors">Copy</button>
+            <button id="gen-download" class="text-xs px-3 py-1.5 rounded-lg bg-accent text-bg font-medium hover:opacity-90 transition-opacity">Download .env</button>
+          </div>
+        </div>
+        <div id="gen-controls" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4"></div>
+        <pre class="code" id="gen-preview"></pre>
+      </div>
+    </div>
+  </article>
+
+  <!-- STEP 03 -->
+  <article id="step-3" class="step mt-8 scroll-mt-8" data-step="3" data-title="Settings & Tuning" data-cmd="sudo docker compose restart basalt">
+    <div class="reveal p-6 md:p-8 rounded-3xl bg-s1 border border-line/10">
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <span class="font-mono text-4xl font-semibold text-accent/40">03</span>
+        <div class="flex-1 min-w-[200px]">
+          <h3 class="text-2xl font-semibold tracking-tight">Settings &amp; Tuning</h3>
+          <p class="text-muted text-sm mt-1">Model switching, <span class="font-mono text-ink">BASALT_EXTRA_ARGS</span>, caching, concurrency, and which endpoint to use.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-muted font-mono px-2.5 py-1 rounded-full bg-s2 border border-line/10">~10 min</span>
+          <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 rounded accent-[rgb(var(--accent))]" data-step-check="3" />
+            Done
+          </label>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <h4 class="font-semibold text-sm mb-3 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-accent"></span>Adding &amp; switching models</h4>
+          <ol class="text-sm text-muted space-y-2 list-decimal list-inside">
+            <li>Drop a supported <span class="font-mono text-ink">.basalt</span> pack into <span class="font-mono text-ink">./models/</span> (real file or same-fs hard link — never an external symlink).</li>
+            <li>Multi-part packs: copy all parts; <span class="font-mono text-ink">entrypoint.py</span> registers only <span class="font-mono text-ink">-01.basalt</span>.</li>
+            <li>Restart — no rebuild, no <span class="font-mono text-ink">.env</span> edit:</li>
+          </ol>
+          <pre class="code mt-2">cd /opt/basalt && sudo docker compose restart basalt</pre>
+          <p class="text-xs text-muted mt-2">Every model appears immediately in the Web UI switcher (<span class="font-mono text-ink">:8080</span>) and <span class="font-mono text-ink">/v1/models</span>.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold text-sm mb-3 flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-ember"></span>Recommended <span class="font-mono">BASALT_EXTRA_ARGS</span></h4>
+          <pre class="code"><span class="c"># High accuracy + uncapped thinking + 2-way batching + RAM caching</span>
+BASALT_EXTRA_ARGS=--fit-max-tokens --answer-room 0 \
+  --reasoning-budget-tokens 0 --thinking-temperature 0.6 \
+  --temperature 0.3 --top-p 0.90 --top-k 20 --min-p 0.05 \
+  --allowed-host basalt --max-running 2 --kv-pool on \
+  --prompt-cache-root 1024 --conversation-cache-mib 4096 --spec 8</pre>
+          <ul class="text-xs text-muted space-y-1.5 mt-3">
+            <li><span class="font-mono text-ink">--max-running 1</span> = lowest single-user latency; <span class="font-mono text-ink">2–4</span> + <span class="font-mono text-ink">--kv-pool on</span> ≈ 2×–2.5× aggregate throughput.</li>
+            <li><span class="font-mono text-ink">--prompt-cache-root 1024</span> checkpoints system prompts ≥ 1,024 tokens in RAM.</li>
+            <li>Do <strong class="text-ink">not</strong> add <span class="font-mono text-ink">--prefill</span>/<span class="font-mono text-ink">--ple-io</span> when mixing non-Qwen4 models.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mt-6 overflow-x-auto rounded-2xl border border-line/10">
+        <table class="w-full text-sm">
+          <thead><tr class="text-left text-[11px] uppercase tracking-wider text-muted border-b border-line/10 bg-s2/50">
+            <th class="px-4 py-3 font-medium">Endpoint</th><th class="px-4 py-3 font-medium">Best for</th><th class="px-4 py-3 font-medium">Behavior</th>
+          </tr></thead>
+          <tbody>
+            <tr class="border-b border-line/5"><td class="px-4 py-3 font-mono text-accent text-xs">:8080/v1</td><td class="px-4 py-3 text-muted text-xs">Direct chat, Unsloth Desktop, coding agents with compaction, /props, /v1/messages</td><td class="px-4 py-3 text-muted text-xs">Untouched prompts + full Basalt API + Web UI</td></tr>
+            <tr><td class="px-4 py-3 font-mono text-ember text-xs">:8081/v1</td><td class="px-4 py-3 text-muted text-xs">Long tool/agent loops without self-compaction, log-heavy sessions</td><td class="px-4 py-3 text-muted text-xs">Idempotent pruning + watermark hysteresis (75%/90% → 50%), fails open</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+
+  <!-- STEP 04 -->
+  <article id="step-4" class="step mt-8 scroll-mt-8" data-step="4" data-title="Running Tests" data-cmd="python -m unittest discover -s proxy/tests -v">
+    <div class="reveal p-6 md:p-8 rounded-3xl bg-s1 border border-line/10">
+      <div class="flex flex-wrap items-center gap-4 mb-6">
+        <span class="font-mono text-4xl font-semibold text-accent/40">04</span>
+        <div class="flex-1 min-w-[200px]">
+          <h3 class="text-2xl font-semibold tracking-tight">Running Tests &amp; Verification</h3>
+          <p class="text-muted text-sm mt-1">The proxy unittest suite, static gates, compose validation, <span class="font-mono text-ink">basalt doctor</span>, and health checks — with expected output and troubleshooting.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-muted font-mono px-2.5 py-1 rounded-full bg-s2 border border-line/10">~8 min</span>
+          <label class="flex items-center gap-2 text-xs text-muted cursor-pointer select-none">
+            <input type="checkbox" class="step-check w-4 h-4 rounded accent-[rgb(var(--accent))]" data-step-check="4" />
+            Done
+          </label>
+        </div>
+      </div>
+      <div id="test-filters" class="flex flex-wrap gap-2 mb-5" role="group" aria-label="Filter test suites"></div>
+      <div id="test-list" class="space-y-3"></div>
+    </div>
+  </article>
+</section>
+
+<!-- ===== EDITORIAL & NEWS ===== -->
+<section id="articles" class="px-6 md:px-12 lg:px-20 py-20 max-w-7xl mx-auto">
+  <div class="reveal">
+    <p class="text-xs uppercase tracking-widest text-ember font-semibold mb-3">Editorial &amp; News</p>
+    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight">Deep dives, written from the code.</h2>
+    <p class="text-muted mt-4 max-w-2xl">Six essays extracted from the repo — architecture, performance, engineering, and reliability. Click to read in the slide-over drawer.</p>
+  </div>
+  <div id="article-grid" class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+</section>
+
+<!-- ===== QUICK REFERENCE ===== -->
+<section id="quickref" class="px-6 md:px-12 lg:px-20 py-20 max-w-7xl mx-auto">
+  <div class="reveal">
+    <p class="text-xs uppercase tracking-widest text-accent font-semibold mb-3">Quick Reference</p>
+    <h2 class="font-serif text-4xl md:text-5xl font-medium tracking-tight">Ports, endpoints &amp; rollback.</h2>
+  </div>
+  <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="reveal p-6 rounded-3xl bg-s1 border border-line/10">
+      <h3 class="font-semibold text-sm mb-4">Ports &amp; health</h3>
+      <div class="space-y-2.5 text-sm font-mono">
+        <div class="flex justify-between"><span class="text-muted">:8080</span><span class="text-ink">basalt direct</span></div>
+        <div class="flex justify-between"><span class="text-muted">:8081</span><span class="text-ink">proxy sidecar</span></div>
+        <div class="flex justify-between"><span class="text-muted">/proxy/health</span><span class="text-accent">liveness</span></div>
+        <div class="flex justify-between"><span class="text-muted">/v1/models</span><span class="text-accent">both</span></div>
+        <div class="flex justify-between"><span class="text-muted">/health</span><span class="text-accent">passthrough</span></div>
+      </div>
+    </div>
+    <div class="reveal reveal-d1 p-6 rounded-3xl bg-s1 border border-line/10">
+      <h3 class="font-semibold text-sm mb-4">Rollback host tuning</h3>
+      <pre class="code text-xs">sudo rm -f /etc/sysctl.d/99-basalt.conf \
+  /etc/security/limits.d/99-basalt.conf
+sudo sysctl --system</pre>
+      <h3 class="font-semibold text-sm mt-5 mb-3">Rollback engine branch</h3>
+      <pre class="code text-xs">git -C /home/coreai/basalt checkout \
+  backup/pre-rebase-47f89aec1</pre>
+    </div>
+    <div class="reveal reveal-d2 p-6 rounded-3xl bg-s1 border border-line/10">
+      <h3 class="font-semibold text-sm mb-4">Troubleshooting</h3>
+      <ul class="text-xs text-muted space-y-2.5">
+        <li><span class="text-ink font-medium">Model grayed out</span> — check <span class="font-mono">BASALT_MODELS</span> arch or a qwen4exp-only flag in <span class="font-mono">BASALT_EXTRA_ARGS</span>.</li>
+        <li><span class="text-ink font-medium">file not found</span> — bind mounts can't follow host symlinks outside <span class="font-mono">./models/</span>.</li>
+        <li><span class="text-ink font-medium">pull access denied</span> — ensure <span class="font-mono">pull_policy: never</span> + <span class="font-mono">docker compose build</span> first.</li>
+        <li><span class="text-ink font-medium">No reasoning toggle</span> — refresh the client model list after enabling auto-discovery.</li>
+      </ul>
+    </div>
+  </div>
+  <footer class="mt-16 pt-8 border-t border-line/10 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
+    <span class="font-mono">infrabrew/basalt_container · master</span>
+    <span>Built from the actual repo — no invented features.</span>
+  </footer>
+</section>
+
+<!-- ===== DOCKED BOTTOM BAR (Spotify pillar) ===== -->
+<div id="dock" class="fixed bottom-4 left-1/2 -translate-x-1/2 lg:left-[calc(50%+7.5rem)] z-40 w-[calc(100%-2rem)] max-w-2xl glass border border-line/10 rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-4">
+  <button id="dock-prev" class="p-2 rounded-lg hover:bg-line/10 transition-colors shrink-0" aria-label="Previous step">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <div class="flex-1 min-w-0">
+    <div class="flex items-center gap-2 text-xs">
+      <span id="dock-step-num" class="font-mono text-accent">01</span>
+      <span id="dock-step-title" class="font-medium truncate">Installation</span>
+      <span id="dock-progress" class="ml-auto text-muted font-mono shrink-0">0/4</span>
+    </div>
+    <div class="mt-1.5 h-1 rounded-full bg-line/10 overflow-hidden">
+      <div id="dock-bar" class="h-full bg-accent rounded-full transition-all duration-50 ease-swift" style="width:0%"></div>
+    </div>
+  </div>
+  <button id="dock-copy" class="p-2 rounded-lg hover:bg-line/10 transition-colors shrink-0" aria-label="Copy current step command" title="Copy step command">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+  </button>
+  <button id="dock-next" class="p-2 rounded-lg hover:bg-line/10 transition-colors shrink-0" aria-label="Next step">
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+  </button>
+</div>
+</main>
+<script>
+/* ============================================================
+   basalt_container — showcase data + logic (all derived from repo)
+   ============================================================ */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- Data: config variables (from compose/entrypoint/proxy config) ---------- */
+const CONFIG_VARS = [
+  // Build
+  {name:'CUDA_VERSION', group:'Build', def:'13.0.2', type:'string', req:'—', desc:'CUDA base image version for the devel builder.', src:'Dockerfile'},
+  {name:'BASALT_MODELS', group:'Build', def:'qwen4exp', type:'string', req:'—', desc:'Comma-separated CMake model list; use "all" for all 9 architectures.', src:'Dockerfile'},
+  {name:'BASALT_CUDA_ARCH', group:'Build', def:'120', type:'string', req:'—', desc:'CUDA architecture (sm_120 = Blackwell).', src:'Dockerfile'},
+  {name:'BASALT_SINGLE_GPU_FASTPATH', group:'Build', def:'1', type:'bool', req:'—', desc:'Compile-time single-GPU fastpath.', src:'Dockerfile'},
+  {name:'BASALT_BLACKWELL_EP2', group:'Build', def:'0', type:'bool', req:'—', desc:'Enable 2x sm_120 EP2 peer-to-peer fastpath.', src:'Dockerfile'},
+  // Model & Discovery
+  {name:'BASALT_AUTO_DISCOVER', group:'Model & Discovery', def:'true', type:'bool', req:'optional', desc:'Scan /models/*.basalt at startup and register them.', src:'docker-compose.yaml'},
+  {name:'BASALT_MODEL', group:'Model & Discovery', def:'Qwen4-35B-A3B-NVFP4.basalt', type:'string', req:'optional', desc:'Preferred model; placed first in discovery order.', src:'docker-compose.yaml'},
+  {name:'BASALT_CONFIG_FILE', group:'Model & Discovery', def:'(empty)', type:'path', req:'optional', desc:'Use a prebuilt config file as-is (skips generation).', src:'entrypoint.py'},
+  {name:'BASALT_LAZY', group:'Model & Discovery', def:'false', type:'bool', req:'optional', desc:'Lazy-load models on first use.', src:'docker-compose.yaml'},
+  {name:'BASALT_MODEL_CACHE_MIB', group:'Model & Discovery', def:'(empty)', type:'int', req:'optional', desc:'Model cache size in MiB.', src:'entrypoint.py'},
+  {name:'BASALT_MODELS_DIR', group:'Model & Discovery', def:'/models', type:'path', req:'optional', desc:'Directory scanned for .basalt packs.', src:'entrypoint.py / download.py'},
+  // GPU & Topology
+  {name:'NVIDIA_VISIBLE_DEVICES', group:'GPU & Topology', def:'0', type:'string', req:'—', desc:'Isolate the Blackwell GPU index from other GPUs.', src:'docker-compose.yaml'},
+  {name:'NVIDIA_DRIVER_CAPABILITIES', group:'GPU & Topology', def:'compute,utility', type:'string', req:'—', desc:'NVIDIA driver capabilities exposed to the container.', src:'docker-compose.yaml'},
+  {name:'BASALT_GPU', group:'GPU & Topology', def:'0', type:'string', req:'optional', desc:'Primary GPU index.', src:'entrypoint.py'},
+  {name:'BASALT_GPU_MODE', group:'GPU & Topology', def:'(empty)', type:'string', req:'optional', desc:'Peer GPU mode for ep2 topology.', src:'entrypoint.py'},
+  {name:'BASALT_PLE_IO', group:'GPU & Topology', def:'(empty)', type:'enum', req:'optional', desc:'PLE I/O mode: ram | direct.', src:'entrypoint.py'},
+  {name:'BASALT_RESIDENT_EXPERTS', group:'GPU & Topology', def:'true', type:'bool', req:'optional', desc:'Keep MoE experts resident in VRAM.', src:'entrypoint.py'},
+  {name:'BASALT_VRAM_RESERVE_MIB', group:'GPU & Topology', def:'512', type:'int', req:'optional', desc:'VRAM reserve in MiB.', src:'entrypoint.py'},
+  {name:'BASALT_RAM_RESERVE_MIB', group:'GPU & Topology', def:'(empty)', type:'int', req:'optional', desc:'RAM reserve in MiB.', src:'entrypoint.py'},
+  {name:'BASALT_RESIDENT_BUDGET_GIB', group:'GPU & Topology', def:'(empty)', type:'int', req:'optional', desc:'Resident budget in GiB.', src:'entrypoint.py'},
+  {name:'BASALT_POOL_WORKERS', group:'GPU & Topology', def:'(empty auto)', type:'int', req:'optional', desc:'Worker pool size (auto if blank).', src:'entrypoint.py'},
+  {name:'BASALT_POOL_AFFINITY', group:'GPU & Topology', def:'(empty auto)', type:'string', req:'optional', desc:'Worker affinity (auto if blank).', src:'entrypoint.py'},
+  // Inference & Context
+  {name:'BASALT_KV', group:'Inference & Context', def:'fp8', type:'enum', req:'optional', desc:'KV cache dtype: fp8 | int8 | nvfp4 | fp16.', src:'docker-compose.yaml'},
+  {name:'BASALT_MAX_CONTEXT', group:'Inference & Context', def:'131072', type:'int', req:'optional', desc:'Context window in tokens (128k).', src:'docker-compose.yaml'},
+  {name:'BASALT_VISION', group:'Inference & Context', def:'dynamic', type:'string', req:'optional', desc:'Vision mode.', src:'docker-compose.yaml'},
+  {name:'BASALT_RELAXED_DRAFTING', group:'Inference & Context', def:'(empty)', type:'float', req:'optional', desc:'Blank = lossless exact spec decode; 0.5 = faster, alters quality.', src:'docker-compose.yaml'},
+  // Server & Auth
+  {name:'BASALT_HOST', group:'Server & Auth', def:'0.0.0.0', type:'string', req:'optional', desc:'Bind host for basalt serve.', src:'entrypoint.py'},
+  {name:'BASALT_PORT', group:'Server & Auth', def:'8080', type:'int', req:'optional', desc:'Bind port for basalt serve.', src:'entrypoint.py'},
+  {name:'BASALT_MAX_RUNNING', group:'Server & Auth', def:'(empty)', type:'int', req:'optional', desc:'Max concurrent running requests.', src:'entrypoint.py'},
+  {name:'BASALT_SLOTS', group:'Server & Auth', def:'(empty)', type:'int', req:'optional', desc:'Alias for BASALT_MAX_RUNNING.', src:'entrypoint.py'},
+  {name:'BASALT_API_KEY', group:'Server & Auth', def:'(empty)', type:'secret', req:'optional', desc:'API key; redacted in logs via redact_cmd_for_log.', src:'entrypoint.py'},
+  {name:'BASALT_EXTRA_ARGS', group:'Server & Auth', def:'(empty)', type:'string', req:'optional', desc:'Extra CLI args appended to basalt serve (shlex-split).', src:'entrypoint.py'},
+  // Proxy
+  {name:'BASALT_UPSTREAM_URL', group:'Proxy', def:'http://basalt:8080', type:'url', req:'—', desc:'Upstream Basalt URL the proxy forwards to.', src:'proxy/config.py'},
+  {name:'BASALT_UPSTREAM_HOST_HEADER', group:'Proxy', def:'localhost:8080', type:'string', req:'—', desc:'Host header sent upstream.', src:'proxy/config.py'},
+  {name:'BASALT_NETWORK_NAME', group:'Proxy', def:'basalt_default', type:'string', req:'—', desc:'Compose network name.', src:'proxy/config.py'},
+  {name:'BASALT_API_KEY_FILE', group:'Proxy', def:'(empty)', type:'path', req:'optional', desc:'Docker-secret file path for the API key (*_FILE wins).', src:'proxy/config.py'},
+  {name:'MAX_CONTEXT_TOKENS', group:'Proxy', def:'131072', type:'int', req:'—', desc:'Proxy context budget in tokens.', src:'proxy/config.py'},
+  {name:'TOKENIZER_PATH', group:'Proxy', def:'(empty)', type:'path', req:'optional', desc:'HF tokenizer.json for exact token counts (else len//4 heuristic).', src:'proxy/config.py'},
+  {name:'AUTO_DETECT_CONTEXT', group:'Proxy', def:'true', type:'bool', req:'—', desc:'Detect context from upstream /v1/models at startup.', src:'proxy/config.py'},
+  {name:'KEEP_RECENT_TURNS', group:'Proxy', def:'4', type:'int', req:'—', desc:'Recent turns always preserved during compaction.', src:'proxy/config.py'},
+  {name:'SOFT_TRIGGER_RATIO', group:'Proxy', def:'0.75', type:'float', req:'—', desc:'Soft compaction watermark (fill ratio).', src:'proxy/config.py'},
+  {name:'HARD_TRIGGER_RATIO', group:'Proxy', def:'0.90', type:'float', req:'—', desc:'Hard compaction watermark (fill ratio).', src:'proxy/config.py'},
+  {name:'TARGET_RATIO', group:'Proxy', def:'0.50', type:'float', req:'—', desc:'Post-compaction target ratio (must be < soft < hard).', src:'proxy/config.py'},
+  {name:'COMPACTION_MODE', group:'Proxy', def:'hybrid', type:'enum', req:'—', desc:'hybrid | trim_tools | summarize | sliding_window.', src:'proxy/config.py'},
+  {name:'ENABLE_PRUNING', group:'Proxy', def:'true', type:'bool', req:'—', desc:'Enable idempotent log/tool-output pruning.', src:'proxy/config.py'},
+  {name:'MAX_TOOL_DUMP_CHARS', group:'Proxy', def:'12000', type:'int', req:'—', desc:'Max chars before a tool dump is pruned.', src:'proxy/config.py'},
+  {name:'REQUEST_TIMEOUT', group:'Proxy', def:'300', type:'float', req:'—', desc:'Upstream request timeout in seconds.', src:'proxy/config.py'},
+  {name:'STARTUP_PROBE_TIMEOUT', group:'Proxy', def:'5.0', type:'float', req:'—', desc:'Startup probe timeout in seconds.', src:'proxy/config.py'},
+  {name:'MAX_REQUEST_BODY_BYTES', group:'Proxy', def:'10485760', type:'int', req:'—', desc:'Max request body (10 MiB).', src:'proxy/config.py'},
+  {name:'MAX_RESPONSE_BODY_BYTES', group:'Proxy', def:'20971520', type:'int', req:'—', desc:'Max response body (20 MiB).', src:'proxy/config.py'},
+  {name:'MAX_JSON_DEPTH', group:'Proxy', def:'64', type:'int', req:'—', desc:'Max JSON nesting depth (guard).', src:'proxy/config.py'},
+  {name:'MAX_CONCURRENT_OPTIMIZATIONS', group:'Proxy', def:'16', type:'int', req:'—', desc:'Concurrent optimizer tasks (semaphore).', src:'proxy/config.py'},
+  {name:'PROXY_HOST', group:'Proxy', def:'0.0.0.0', type:'string', req:'—', desc:'Proxy bind host.', src:'proxy/config.py'},
+  {name:'PROXY_PORT', group:'Proxy', def:'8081', type:'int', req:'—', desc:'Proxy bind port.', src:'proxy/config.py'},
+  {name:'PROXY_BIND_ADDR', group:'Proxy', def:'0.0.0.0', type:'string', req:'—', desc:'Host bind address (compose port mapping).', src:'docker-compose.yaml'},
+  {name:'LOG_LEVEL', group:'Proxy', def:'INFO', type:'string', req:'—', desc:'Logging level.', src:'proxy/config.py'},
+];
+
+/* ---------- Data: live .env generator fields ---------- */
+const GEN_FIELDS = [
+  {key:'BASALT_MODELS', label:'Model architectures', type:'text', def:'qwen4exp', ph:'qwen4exp or all'},
+  {key:'BASALT_MODEL', label:'Preferred model', type:'text', def:'Qwen4-35B-A3B-NVFP4.basalt'},
+  {key:'BASALT_AUTO_DISCOVER', label:'Auto-discover', type:'select', def:'true', opts:['true','false']},
+  {key:'BASALT_KV', label:'KV cache dtype', type:'select', def:'fp8', opts:['fp8','int8','nvfp4','fp16']},
+  {key:'BASALT_MAX_CONTEXT', label:'Max context tokens', type:'number', def:'131072'},
+  {key:'NVIDIA_VISIBLE_DEVICES', label:'GPU index', type:'text', def:'0'},
+  {key:'BASALT_VRAM_RESERVE_MIB', label:'VRAM reserve (MiB)', type:'number', def:'512'},
+  {key:'BASALT_RESIDENT_EXPERTS', label:'Resident experts', type:'select', def:'true', opts:['true','false']},
+  {key:'SOFT_TRIGGER_RATIO', label:'Soft watermark', type:'number', def:'0.75'},
+  {key:'HARD_TRIGGER_RATIO', label:'Hard watermark', type:'number', def:'0.90'},
+  {key:'TARGET_RATIO', label:'Target ratio', type:'number', def:'0.50'},
+  {key:'COMPACTION_MODE', label:'Compaction mode', type:'select', def:'hybrid', opts:['hybrid','trim_tools','summarize','sliding_window']},
+  {key:'BASALT_EXTRA_ARGS', label:'Extra args', type:'textarea', def:'--fit-max-tokens --answer-room 0 --reasoning-budget-tokens 0 --thinking-temperature 0.6 --temperature 0.3 --top-p 0.90 --top-k 20 --min-p 0.05 --allowed-host basalt --max-running 2 --kv-pool on --prompt-cache-root 1024 --conversation-cache-mib 4096 --spec 8'},
+];
+
+/* ---------- Data: test suites ---------- */
+const TEST_SUITES = [
+  {id:'proxy', group:'proxy', label:'Proxy unit + E2E suite', cmd:'python -m unittest discover -s proxy/tests -v', when:'Any change to proxy/*.py',
+   expected:'All tests pass (verbosity 2). Covers config validation, tokenizer backends, pruner idempotency, watermark tiers, and E2E streaming/error mapping via httpx MockTransport + ASGITransport.',
+   trouble:'If tokenizers is not installed, tests fall back to the char heuristic (len//4) — install tokenizers for exact counts.'},
+  {id:'static', group:'static', label:'Static syntax gate', cmd:'python3 -m py_compile entrypoint.py proxy/main.py proxy/optimizer.py proxy/config.py', when:'Before any build',
+   expected:'No output, exit 0.',
+   trouble:'A SyntaxError here means the file will not import inside the container.'},
+  {id:'compose', group:'static', label:'Compose validation', cmd:'sudo docker compose config', when:'After editing docker-compose.yaml or .env',
+   expected:'Prints the resolved compose config; exit 0.',
+   trouble:'Catches malformed YAML and unknown env interpolation.'},
+  {id:'doctor', group:'health', label:'Engine doctor', cmd:'sudo docker compose run --rm --no-deps -T --entrypoint bash basalt -s', when:'After build / model change',
+   expected:'build_config succeeds and basalt doctor passes (install.sh stage 6).',
+   trouble:'Doctor failure usually means a missing arch build or a bad model pack.'},
+  {id:'health', group:'health', label:'Health checks', cmd:'curl -fsS http://127.0.0.1:8080/v1/models && curl -fsS http://127.0.0.1:8081/proxy/health', when:'After up -d',
+   expected:'Both return 200 JSON; :8081/v1/models lists discovered models.',
+   trouble:'Connection refused = container not up; check docker compose ps + logs.'},
+  {id:'engine', group:'engine', label:'Engine verification (README)', cmd:'tools/gpu_identity.py parity + compute-sanitizer memcheck', when:'Engine-side changes',
+   expected:'163/163 CPU tests, 5/5 GPU QSA/KV, greedy parity 237/237 resident & 242/242 spilled, compute-sanitizer 0 errors.',
+   trouble:'These run in the engine repo, not the container repo.'},
+];
+
+/* ---------- Data: architecture nodes ---------- */
+const ARCH_NODES = {
+  direct:{title:'Direct Client', role:'Connects straight to :8080 for untouched 131k prompts. Unsloth Studio, the Web UI, and coding agents with their own compaction land here.', file:'README.md — Direct endpoint'},
+  agent:{title:'Long-Session Agent', role:'Tool-heavy, log-heavy loops that would otherwise blow past the context window. Routed through the proxy at :8081 instead.', file:'README.md — Proxy endpoint'},
+  proxy:{title:'basalt-proxy (:8081)', role:'FastAPI + httpx sidecar. Prunes logs idempotently, compacts at watermarks (75%/90% → 50%), forwards to basalt:8080. Fails open on any optimizer error.', file:'proxy/main.py · proxy/optimizer.py · proxy/config.py'},
+  basalt:{title:'basalt (:8080)', role:'The sm_120 fastpath engine. BASALT_MODELS=all, --kv fp8, continuous batching. Started by entrypoint.py via os.execvp as PID 1.', file:'Dockerfile · entrypoint.py · docker-compose.yaml'},
+  models:{title:'./models → /models', role:'Bind-mounted model directory. entrypoint.py auto-discovers *.basalt packs; multi-part packs register only -01.basalt.', file:'entrypoint.py · docker-compose.yaml'},
+  gpu:{title:'RTX PRO 4000 Blackwell', role:'sm_120 · 24 GiB. Isolated via NVIDIA_VISIBLE_DEVICES so non-Blackwell GPUs (e.g. sm_89) are untouched.', file:'docker-compose.yaml · install.sh'},
+};
+
+/* ---------- Data: articles (editorial, from the repo) ---------- */
+const ARTICLES = [
+  {
+    id:'why-container', title:'Why We Wrapped Basalt in a Container', category:'Essay', readTime:6, date:'2026-12-19',
+    tags:['architecture','deployment'], featured:true,
+    dek:'Running a Blackwell-optimized inference engine plus a long-context proxy on one host is fiddly. This repo turns it into one compose file and one installer.',
+    body:`
+<p>Basalt is a capable inference engine. Running it well on a single Blackwell host, next to a context-optimization proxy that agents actually need, is where the friction lives. Driver and CUDA toolkit versions have to line up. Host kernel tuning — memlock, transparent huge pages, huge pages — is easy to get wrong and easy to forget. Model files have to be discovered, registered, and switchable without a rebuild. And two services have to talk to each other over a compose network without leaking into the host.</p>
+<h2 id="the-problem">The problem</h2>
+<p>The stock upstream engine assumes you will wire all of that yourself. This repo is the opposite: a self-contained deployment that owns its own checkout, bind mounts, local images, and compose network at <code>/opt/basalt</code>, with a <strong>zero host dependency</strong> on any pre-existing Basalt install.</p>
+<h2 id="what-it-does">What it does</h2>
+<ul>
+<li><strong>One compose file, two services.</strong> <code>basalt</code> on <code>:8080</code> serves the raw API and Web UI; <code>basalt-proxy</code> on <code>:8081</code> prunes and compacts long agent sessions.</li>
+<li><strong>One installer.</strong> <code>install.sh</code> validates the host, isolates the <code>sm_120</code> GPU, installs Docker and the NVIDIA Container Toolkit, applies reversible kernel tuning, builds images, runs <code>basalt doctor</code>, and health-checks both ports.</li>
+<li><strong>Zero-config model switching.</strong> Drop a <code>.basalt</code> pack into <code>./models/</code>, restart, done.</li>
+</ul>
+<h2 id="stock-vs-fork">Stock vs. fork</h2>
+<table>
+<tr><th>Aspect</th><th>Stock upstream</th><th>This repo</th></tr>
+<tr><td>Endpoints</td><td>Single API</td><td>Dual — direct :8080 + proxy :8081</td></tr>
+<tr><td>Model discovery</td><td>Manual config</td><td>Auto-discover *.basalt</td></tr>
+<tr><td>Host tuning</td><td>DIY</td><td>install.sh, reversible</td></tr>
+<tr><td>Proxy hardening</td><td>—</td><td>read_only, cap_drop ALL, UID 10001</td></tr>
+</table>
+<h2 id="takeaway">Takeaway</h2>
+<blockquote>The goal was never to reinvent the engine. It was to make the engine plus the proxy plus the host tuning feel like a single, trustworthy artifact.</blockquote>
+<p>Everything on this site is extracted from the tracked repo — no invented features, no placeholder text.</p>`
+  },
+  {
+    id:'fastpath', title:'Under the Hood: The sm_120 Blackwell Fastpath', category:'Architecture', readTime:7, date:'2026-12-19',
+    tags:['cuda','docker','gpu'],
+    dek:'Compile-time flags, a two-stage Dockerfile, GPU isolation, and reversible host tuning — how the container squeezes a single Blackwell GPU.',
+    body:`
+<p>The performance story starts at compile time, not runtime. The <code>Dockerfile</code> builds the engine with architecture-specific flags that strip away generality the fastpath does not need.</p>
+<h2 id="compile-flags">Compile-time flags</h2>
+<ul>
+<li><code>-DBASALT_SINGLE_GPU_FASTPATH=1</code> — strips multi-GPU and multi-slot checks when <code>n_act=1</code>, falling through to continuous batching when <code>n_act&gt;1</code>.</li>
+<li><code>-DBASALT_BLACKWELL_EP2=1</code> — enables 2x <code>sm_120</code> direct CUDA peer-to-peer for dual-GPU topologies.</li>
+<li>Five granular NVTX ranges for profiling.</li>
+</ul>
+<h2 id="two-stage">Two-stage Dockerfile</h2>
+<p>A CUDA <code>13.0.2</code> devel builder compiles with cmake/ninja into a venv at <code>/opt/basalt/.venv</code> (so shebangs match the runtime location). The runtime stage copies only <code>bin</code>, <code>serve</code>, <code>tools</code>, <code>data</code>, <code>pyproject.toml</code>, <code>uv.lock</code>, and the venv — then <code>ENTRYPOINT</code> runs <code>entrypoint.py</code>, which <code>os.execvp</code>s <code>basalt serve</code> as PID 1 for clean signal handling.</p>
+<h2 id="gpu-isolation">GPU isolation</h2>
+<p><code>NVIDIA_VISIBLE_DEVICES</code> pins the container to the Blackwell GPU index, so a non-Blackwell card (say an <code>sm_89</code> RTX 4080) on the same host is never touched.</p>
+<h2 id="host-tuning">Host tuning (reversible)</h2>
+<ul>
+<li><code>vm.max_map_count=1048576</code>, THP set to <code>madvise</code>, memlock unlimited, nofile 1048576.</li>
+<li>Optional 2 MiB HugePages at 512 pages per GiB (<code>--hugepages-gb N</code>).</li>
+<li><code>nvidia-smi -pm 1</code> for persistence mode.</li>
+</ul>
+<p>All of it is written to dedicated drop-in files (<code>99-basalt.conf</code>, <code>99-basalt-limits.conf</code>) so a single <code>rm</code> + <code>sysctl --system</code> rolls it back.</p>`
+  },
+  {
+    id:'fp8-kv', title:'FP8 KV Cache: What Phase 2 Actually Measured', category:'Performance', readTime:6, date:'2026-12-19',
+    tags:['kv-cache','benchmark'],
+    dek:'E4M3FN fp8 KV cache is the default for a reason. Here are the real numbers from the repo — prefill gains, decode trade-offs, and parity.',
+    body:`
+<p>The container defaults to <code>BASALT_KV=fp8</code> — an E4M3FN key/value cache. The question is always whether the memory savings cost quality. The repo answers with measurements, not vibes.</p>
+<h2 id="quality">Quality (KLD)</h2>
+<ul>
+<li><strong>0.0066</strong> vs int8</li>
+<li><strong>0.0104</strong> vs fp16</li>
+</ul>
+<p>Both are small. fp8 buys roughly half the KV memory of fp16 with a KL divergence well inside noise for most workloads.</p>
+<h2 id="prefill">Prefill throughput</h2>
+<table>
+<tr><th>Context</th><th>Throughput</th><th>Gain</th></tr>
+<tr><td>40k</td><td>14,042 tok/s</td><td>+4.6%</td></tr>
+<tr><td>92k</td><td>13,448 tok/s</td><td>+7.1%</td></tr>
+<tr><td>128k</td><td>13,019 tok/s</td><td>+8.1%</td></tr>
+</table>
+<h2 id="decode">Decode trade-offs</h2>
+<ul>
+<li>Conversational: <strong>-4.4%</strong></li>
+<li>Structured: <strong>+2.7%</strong> (612.3 tok/s)</li>
+<li>Prose: <strong>+4.2%</strong> (230.8 tok/s)</li>
+</ul>
+<p>Phase 3 spilled experts add <strong>+7.2% / +3.2% / +6.2%</strong> with <code>--expert-cache 6000</code> plus hugetlb.</p>
+<h2 id="verification">Verification</h2>
+<p>163/163 CPU tests, 5/5 GPU QSA/KV tests, <code>compute-sanitizer</code> memcheck with 0 errors, and greedy parity of 237/237 resident and 242/242 spilled. The cache also uses 32-token block-aligned prefix KV reuse with an 8,192-token compaction anchor stride.</p>`
+  },
+  {
+    id:'fail-open', title:'The Proxy That Fails Open', category:'Engineering', readTime:8, date:'2026-12-19',
+    tags:['proxy','context','reliability'],
+    dek:'Long tool/agent sessions blow past 128k context, and Basalt prefix KV cache hates prompt rewriting. So a sidecar prunes idempotently and compacts at watermarks — and never breaks inference.',
+    body:`
+<p>The proxy exists because of a specific failure mode: a tool-heavy agent loop accumulates logs and tool dumps until it exceeds the context window, and rewriting the prompt mid-session destroys Basalt's prefix KV cache. The sidecar solves this without touching the engine.</p>
+<h2 id="watermarks">Watermark hysteresis</h2>
+<ul>
+<li>Below <strong>0.75</strong> fill — untouched, preserving the prefix cache.</li>
+<li><strong>0.75–0.90</strong> — soft compaction.</li>
+<li>Above <strong>0.90</strong> — hard compaction.</li>
+<li>Target after compaction: <strong>0.50</strong>.</li>
+</ul>
+<p>The ordering is validated at config load: <code>target &lt; soft &lt; hard &le; 1.0</code>.</p>
+<h2 id="pruner">The idempotent pruner</h2>
+<p>The pruner is strictly idempotent — <code>f(f(x)) == f(x)</code> — so re-running it on already-pruned content is a no-op. It preserves code-fence indentation, collapses runs of 4+ identical lines into <code>[... repeated N times ...]</code>, replaces oversized dumps with <code>[... pruned oversized output ...]</code>, and deduplicates paragraphs. <code>max_tool_dump_chars</code> defaults to 12000.</p>
+<h2 id="tokens">Token counting</h2>
+<p>If <code>TOKENIZER_PATH</code> points at a <code>tokenizer.json</code>, counts are exact. Otherwise the proxy falls back to a character heuristic (<code>len // 4</code>) so it never blocks on a missing tokenizer.</p>
+<h2 id="fail-open">Failing open</h2>
+<blockquote>Any optimizer error forwards the original payload unchanged. An optimizer bug can degrade context quality, but it can never take inference down.</blockquote>
+<p>Optimization runs off the event loop via <code>asyncio.to_thread</code> under a semaphore of <code>max_concurrent_optimizations=16</code>.</p>
+<h2 id="hardening">Hardening</h2>
+<ul>
+<li><code>read_only</code> rootfs, <code>cap_drop: ALL</code>, <code>no-new-privileges</code>, non-root UID 10001.</li>
+<li><code>tmpfs /tmp</code> (noexec, 64m), <code>mem_limit 1g</code>, <code>pids_limit 128</code>, <code>cpus 2.0</code>.</li>
+<li>Hop-by-hop header filtering, untrusted <code>X-Forwarded-*</code> stripping, JSON depth guard (64), body limits (10 MiB request / 20 MiB response), and a model-id allowlist.</li>
+</ul>
+<h2 id="modes">Modes</h2>
+<p><code>COMPACTION_MODE</code> accepts <code>hybrid</code>, <code>trim_tools</code>, <code>summarize</code>, and <code>sliding_window</code>. The system prefix and the most recent <code>keep_recent_turns</code> (default 4) are always preserved.</p>`
+  },
+  {
+    id:'drop-a-model', title:'Drop a Model, Restart, Done', category:'Guide', readTime:5, date:'2026-12-19',
+    tags:['models','discovery'],
+    dek:'Nine architectures, automatic discovery, and a download wrapper with injection validation. Model management without touching .env.',
+    body:`
+<p>The single most common operation — adding a model — requires no config edits and no rebuild.</p>
+<h2 id="discovery">Auto-discovery</h2>
+<p>With <code>BASALT_AUTO_DISCOVER=true</code>, <code>entrypoint.py</code> scans <code>/models/*.basalt</code> at startup and registers every pack it finds. <code>BASALT_MODEL</code> is placed first in discovery order. Multi-part packs register only the <code>-01.basalt</code> part.</p>
+<h2 id="config-gen">Config generation</h2>
+<p>The entrypoint writes <code>/tmp/basalt_config.json</code> (v2: models / server / engine). Model-specific flags like <code>ple-io</code> and <code>resident-experts</code> live in the top-level <code>engine</code> block so Qwen4, Gemma4, and Inkling2 can coexist.</p>
+<h2 id="archs">Supported architectures</h2>
+<p>Nine: <code>qwen4exp</code>, <code>deepseek41</code>, <code>qwen35</code>, <code>qwen35moe</code>, <code>hy4flash</code>, <code>inkling2</code>, <code>ernie55</code>, <code>gemma4</code>, <code>glm5next</code>. Set <code>BASALT_MODELS=all</code> to build them all.</p>
+<h2 id="download">download.py</h2>
+<p>A thin wrapper around the Hugging Face CLI with injection and traversal validation, non-blocking collision-skip, and <code>--models-dir</code> / <code>--compose-dir</code> / <code>--restart</code> flags.</p>
+<pre>python download.py jesdga/Qwen4-35B-A3B-Basalt Qwen4-35B-A3B-NVFP4.basalt --restart</pre>
+<h2 id="gguf">GGUF conversion</h2>
+<p>Place the <code>.gguf</code> (all shards, optional <code>mmproj.gguf</code>) in <code>./models/</code> and convert inside the container with <code>convert.py --compat-bf16</code>. For a Qwen4-35B-A3B GGUF, add <code>--sections-from</code> to copy the DFlash 2 + MTP drafters and vision tower byte-for-byte for 1.5x–3x faster decode.</p>
+<h2 id="gotcha">The bind-mount gotcha</h2>
+<blockquote>Bind mounts cannot follow host symlinks that point outside <code>./models/</code>. Use a real file or a same-filesystem hard link.</blockquote>`
+  },
+  {
+    id:'testing', title:'Testing a Stack You Can Not Unit Test', category:'Reliability', readTime:6, date:'2026-12-19',
+    tags:['testing','verification'],
+    dek:'A 554-line unittest suite, static gates, compose validation, engine doctor, and health checks — layered so nothing ships unverified.',
+    body:`
+<p>Some of this stack cannot be unit-tested in isolation — it is a Docker image, a compose network, and a GPU. So the repo layers verification from fast static checks up to live health probes.</p>
+<h2 id="proxy-suite">The proxy suite</h2>
+<p><code>proxy/tests/test_proxy.py</code> (554 lines) covers config validation, tokenizer backends, pruner idempotency, watermark tiers, and end-to-end behavior via <code>httpx.MockTransport</code> + <code>ASGITransport</code> — including SSE streaming, 504/502 error mapping, and security regression guards (JSON depth, gzip rejection, oversized bodies, model-id traversal, header preservation).</p>
+<pre>python -m unittest discover -s proxy/tests -v</pre>
+<h2 id="static">Static gates</h2>
+<pre>python3 -m py_compile entrypoint.py proxy/main.py proxy/optimizer.py proxy/config.py
+sudo docker compose config</pre>
+<h2 id="doctor">Engine doctor</h2>
+<p><code>install.sh</code> stage 6 runs <code>basalt doctor</code> inside the built image and refuses to start if it fails.</p>
+<h2 id="health">Health checks</h2>
+<pre>curl -fsS http://127.0.0.1:8080/v1/models
+curl -fsS http://127.0.0.1:8081/proxy/health
+curl -fsS http://127.0.0.1:8081/v1/models</pre>
+<h2 id="engine-side">Engine-side verification</h2>
+<p>The README reports 163/163 CPU tests, 5/5 GPU QSA/KV tests, <code>compute-sanitizer</code> memcheck with 0 errors, and greedy parity of 237/237 resident and 242/242 spilled via <code>tools/gpu_identity.py</code>. These run in the engine repo, not the container repo.</p>`
+  },
+];
+
+/* ---------- Toast ---------- */
+function toast(msg){
+  const root = $('#toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast px-4 py-2.5 rounded-xl bg-s2 border border-line/15 text-sm shadow-xl flex items-center gap-2';
+  el.innerHTML = '<svg class="w-4 h-4 text-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>' + esc(msg);
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity='0'; el.style.transform='translateY(8px)'; el.style.transition='all .3s'; setTimeout(()=>el.remove(), 320); }, 2200);
+}
+function copyText(t, label){
+  const done = () => toast(label || 'Copied to clipboard');
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(t).then(done).catch(() => fallbackCopy(t, done));
+  } else fallbackCopy(t, done);
+}
+function fallbackCopy(t, done){
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); done(); } catch(e) { toast('Copy failed'); }
+  ta.remove();
+}
+
+/* ---------- Theme ---------- */
+const themeBtn = $('#theme-toggle');
+function applyTheme(t){
+  document.documentElement.classList.toggle('light', t === 'light');
+  document.documentElement.classList.toggle('dark', t !== 'light');
+  $('#icon-moon').classList.toggle('hidden', t === 'light');
+  $('#icon-sun').classList.toggle('hidden', t !== 'light');
+  localStorage.setItem('bc-theme', t);
+}
+applyTheme(localStorage.getItem('bc-theme') || 'dark');
+themeBtn.addEventListener('click', () => applyTheme(document.documentElement.classList.contains('light') ? 'dark' : 'light'));
+
+/* ---------- Mobile rail ---------- */
+const rail = $('#rail'), railScrim = $('#rail-scrim');
+$('#rail-open').addEventListener('click', () => { rail.classList.remove('-translate-x-full'); railScrim.classList.remove('opacity-0','pointer-events-none'); });
+railScrim.addEventListener('click', () => { rail.classList.add('-translate-x-full'); railScrim.classList.add('opacity-0','pointer-events-none'); });
+$$('.rail-link').forEach(a => a.addEventListener('click', () => { if (window.innerWidth < 1024) { rail.classList.add('-translate-x-full'); railScrim.classList.add('opacity-0','pointer-events-none'); } }));
+
+/* ---------- Reveal on scroll ---------- */
+const revealIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('revealed'); revealIO.unobserve(e.target); } });
+}, { threshold: 0.12 });
+$$('.reveal').forEach(el => revealIO.observe(el));
+
+/* ---------- Scroll spy (rail) ---------- */
+const spyLinks = $$('.rail-link');
+const spyMap = {};
+spyLinks.forEach(l => { spyMap[l.dataset.spy] = l; });
+const spyIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      spyLinks.forEach(l => l.classList.remove('active'));
+      const link = spyMap[e.target.id];
+      if (link) link.classList.add('active');
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+['hero','architecture','step-1','step-2','step-3','step-4','articles','quickref'].forEach(id => { const el = document.getElementById(id); if (el) spyIO.observe(el); });
+
+/* ---------- Tabs (install switcher) ---------- */
+$$('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const group = btn.closest('article') || document;
+    $$('.tab-btn', group).forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const panel = btn.dataset.tab;
+    $$('.tab-panel', group).forEach(p => p.classList.toggle('hidden', p.dataset.panel !== panel));
+  });
+});
+
+/* ---------- Copy buttons ---------- */
+$$('.copy-btn').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+
+/* ---------- Config explorer ---------- */
+const groups = ['All', ...Array.from(new Set(CONFIG_VARS.map(v => v.group)))];
+const groupWrap = $('#config-groups');
+groups.forEach((g, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip px-3 py-1.5 rounded-full text-xs border border-line/15 text-muted' + (i===0 ? ' active' : '');
+  b.textContent = g; b.dataset.group = g;
+  b.addEventListener('click', () => { $$('.chip', groupWrap).forEach(c => c.classList.remove('active')); b.classList.add('active'); renderConfig(); });
+  groupWrap.appendChild(b);
+});
+function renderConfig(){
+  const q = ($('#config-search').value || '').toLowerCase();
+  const activeGroup = ($('.chip.active', groupWrap) || {}).dataset?.group || 'All';
+  const rows = CONFIG_VARS.filter(v => {
+    const matchGroup = activeGroup === 'All' || v.group === activeGroup;
+    const matchQ = !q || v.name.toLowerCase().includes(q) || v.desc.toLowerCase().includes(q) || v.def.toLowerCase().includes(q);
+    return matchGroup && matchQ;
+  });
+  const tbody = $('#config-tbody');
+  tbody.innerHTML = rows.map(v => `
+    <tr class="border-b border-line/5 hover:bg-line/5 transition-colors">
+      <td class="px-4 py-3"><span class="font-mono text-xs text-accent">${esc(v.name)}</span><div class="text-[10px] text-muted mt-0.5">${esc(v.src)}</div></td>
+      <td class="px-4 py-3 font-mono text-xs">${esc(v.def)}</td>
+      <td class="px-4 py-3 text-xs text-muted">${esc(v.type)}</td>
+      <td class="px-4 py-3 text-xs ${v.req==='—' ? 'text-ember' : 'text-muted'}">${esc(v.req)}</td>
+      <td class="px-4 py-3 text-xs text-muted">${esc(v.desc)}</td>
+    </tr>`).join('');
+  $('#config-empty').classList.toggle('hidden', rows.length > 0);
+}
+$('#config-search').addEventListener('input', renderConfig);
+renderConfig();
+
+/* ---------- Live .env generator ---------- */
+const genControls = $('#gen-controls');
+GEN_FIELDS.forEach(f => {
+  const wrap = document.createElement('div');
+  let input;
+  if (f.type === 'select') {
+    input = document.createElement('select');
+    f.opts.forEach(o => { const op = document.createElement('option'); op.value = o; op.textContent = o; input.appendChild(op); });
+    input.value = f.def;
+  } else if (f.type === 'textarea') {
+    input = document.createElement('textarea');
+    input.rows = 2; input.value = f.def;
+    input.className = 'w-full px-3 py-2 rounded-lg bg-s1 border border-line/10 text-xs font-mono outline-none focus:border-accent/50 transition-colors';
+  } else {
+    input = document.createElement('input');
+    input.type = f.type; input.value = f.def;
+    if (f.ph) input.placeholder = f.ph;
+    input.className = 'w-full px-3 py-2 rounded-lg bg-s1 border border-line/10 text-xs font-mono outline-none focus:border-accent/50 transition-colors';
+  }
+  input.dataset.key = f.key;
+  input.addEventListener('input', renderGen);
+  wrap.innerHTML = '<label class="block text-[10px] uppercase tracking-wider text-muted mb-1">' + esc(f.label) + '</label>';
+  wrap.appendChild(input);
+  genControls.appendChild(wrap);
+});
+function genEnv(){
+  const lines = ['# Basalt Container — generated .env', '# Edit, then: sudo docker compose up -d'];
+  GEN_FIELDS.forEach(f => {
+    const el = genControls.querySelector('[data-key="' + f.key + '"]');
+    const val = (el.value || '').trim();
+    if (val) lines.push(f.key + '=' + val);
+  });
+  return lines.join('\n') + '\n';
+}
+function renderGen(){ $('#gen-preview').textContent = genEnv(); }
+renderGen();
+$('#gen-copy').addEventListener('click', () => copyText(genEnv(), '.env copied'));
+$('#gen-download').addEventListener('click', () => {
+  const blob = new Blob([genEnv()], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '.env';
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('.env downloaded');
+});
+
+/* ---------- Test guide ---------- */
+const testFilters = ['All','proxy','static','health','engine'];
+const tfWrap = $('#test-filters');
+testFilters.forEach((g, i) => {
+  const b = document.createElement('button');
+  b.className = 'chip px-3 py-1.5 rounded-full text-xs border border-line/15 text-muted' + (i===0 ? ' active' : '');
+  b.textContent = g === 'All' ? 'All' : g.charAt(0).toUpperCase() + g.slice(1);
+  b.dataset.group = g;
+  b.addEventListener('click', () => { $$('.chip', tfWrap).forEach(c => c.classList.remove('active')); b.classList.add('active'); renderTests(); });
+  tfWrap.appendChild(b);
+});
+function renderTests(){
+  const active = ($('.chip.active', tfWrap) || {}).dataset?.group || 'All';
+  const list = $('#test-list');
+  list.innerHTML = '';
+  TEST_SUITES.filter(t => active === 'All' || t.group === active).forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'acc rounded-2xl bg-s2 border border-line/10 overflow-hidden';
+    el.innerHTML = `
+      <button class="acc-head w-full flex items-center gap-3 px-4 py-3.5 text-left" aria-expanded="false">
+        <span class="flex-1">
+          <span class="font-medium text-sm">${esc(t.label)}</span>
+          <span class="block text-[11px] text-muted mt-0.5">Run: ${esc(t.when)}</span>
+        </span>
+        <svg class="acc-icon w-4 h-4 text-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="acc-body"><div>
+        <div class="px-4 pb-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <pre class="code flex-1 text-xs m-0">${esc(t.cmd)}</pre>
+            <button class="copy-btn shrink-0 p-2 rounded-lg bg-s1 border border-line/10 hover:bg-s3 transition-colors" data-copy="${esc(t.cmd)}" aria-label="Copy command">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+          </div>
+          <div class="text-xs"><span class="text-accent font-semibold">Expected:</span> <span class="text-muted">${esc(t.expected)}</span></div>
+          <div class="text-xs"><span class="text-ember font-semibold">Troubleshooting:</span> <span class="text-muted">${esc(t.trouble)}</span></div>
+        </div>
+      </div></div>`;
+    list.appendChild(el);
+  });
+  $$('.acc-head', list).forEach(h => h.addEventListener('click', () => {
+    const acc = h.closest('.acc');
+    acc.classList.toggle('open');
+    h.setAttribute('aria-expanded', acc.classList.contains('open'));
+  }));
+  $$('.copy-btn', list).forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy)));
+}
+renderTests();
+
+/* ---------- Articles ---------- */
+const articleGrid = $('#article-grid');
+ARTICLES.forEach((a, i) => {
+  const card = document.createElement('button');
+  card.className = 'reveal text-left p-6 rounded-3xl bg-s1 border border-line/10 hover:border-accent/40 hover:-translate-y-1 transition-all duration-30 ease-swift group' + (i===0 ? ' md:col-span-2 lg:col-span-2' : '') + (i===0 ? ' reveal-d' + Math.min(i,3) : '');
+  card.innerHTML = `
+    <div class="flex items-center gap-2 mb-4">
+      <span class="text-[10px] uppercase tracking-widest font-semibold ${a.featured ? 'text-ember' : 'text-accent'}">${esc(a.category)}</span>
+      ${a.featured ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-ember/15 text-ember border border-ember/30">Featured</span>' : ''}
+      <span class="ml-auto text-[10px] text-muted font-mono">${a.readTime} min</span>
+    </div>
+    <h3 class="font-serif text-xl md:text-2xl font-medium tracking-tight group-hover:text-accent transition-colors">${esc(a.title)}</h3>
+    <p class="text-sm text-muted mt-2 leading-relaxed">${esc(a.dek)}</p>
+    <div class="flex flex-wrap gap-1.5 mt-4">
+      ${a.tags.map(t => '<span class="text-[10px] px-2 py-0.5 rounded-full bg-s2 border border-line/10 text-muted font-mono">' + esc(t) + '</span>').join('')}
+    </div>`;
+  card.addEventListener('click', () => openDrawer(a));
+  articleGrid.appendChild(card);
+  revealIO.observe(card);
+});
+
+/* ---------- Drawer ---------- */
+const drawer = $('#drawer'), drawerOverlay = $('#drawer-overlay'), drawerScroll = $('#drawer-scroll');
+let lastFocused = null;
+function openDrawer(a){
+  lastFocused = document.activeElement;
+  $('#drawer-meta').textContent = a.category + ' · ' + a.readTime + ' min · ' + a.date;
+  $('#drawer-body').innerHTML = a.body;
+  // build TOC from h2
+  const h2s = $$('#drawer-body h2');
+  const toc = $('#drawer-toc');
+  if (h2s.length) {
+    toc.classList.remove('hidden');
+    toc.innerHTML = '<div class="text-[10px] uppercase tracking-widest text-muted mb-2">On this page</div><div class="flex flex-wrap gap-2">' +
+      h2s.map(h => '<a href="#' + h.id + '" class="toc-link text-xs text-accent hover:underline">' + esc(h.textContent) + '</a>').join('') + '</div>';
+    $$('.toc-link', toc).forEach(l => l.addEventListener('click', (e) => {
+      e.preventDefault();
+      const target = document.getElementById(l.getAttribute('href').slice(1));
+      if (target) drawerScroll.scrollTo({ top: target.offsetTop - 20, behavior: 'smooth' });
+    }));
+  } else toc.classList.add('hidden');
+  drawerScroll.scrollTop = 0;
+  $('#read-progress').style.width = '0%';
+  drawer.classList.remove('translate-x-full');
+  drawerOverlay.classList.remove('opacity-0','pointer-events-none');
+  document.body.style.overflow = 'hidden';
+  $('#drawer-close').focus();
+}
+function closeDrawer(){
+  drawer.classList.add('translate-x-full');
+  drawerOverlay.classList.add('opacity-0','pointer-events-none');
+  document.body.style.overflow = '';
+  if (lastFocused) lastFocused.focus();
+}
+$('#drawer-close').addEventListener('click', closeDrawer);
+drawerOverlay.addEventListener('click', closeDrawer);
+drawerScroll.addEventListener('scroll', () => {
+  const max = drawerScroll.scrollHeight - drawerScroll.clientHeight;
+  $('#read-progress').style.width = (max > 0 ? (drawerScroll.scrollTop / max) * 100 : 0) + '%';
+});
+
+/* ---------- Architecture map ---------- */
+$$('.arch-node').forEach(n => n.addEventListener('click', () => {
+  $$('.arch-node').forEach(x => x.classList.remove('selected'));
+  n.classList.add('selected');
+  const d = ARCH_NODES[n.dataset.node];
+  $('#arch-title').textContent = d.title;
+  $('#arch-role').textContent = d.role;
+  $('#arch-file').classList.remove('hidden');
+  $('#arch-file-name').textContent = d.file;
+}));
+
+/* ---------- Playlist / dock ---------- */
+const steps = $$('.step');
+const dockNum = $('#dock-step-num'), dockTitle = $('#dock-step-title'), dockProg = $('#dock-progress'), dockBar = $('#dock-bar');
+let currentStep = 1;
+function loadProgress(){ try { return JSON.parse(localStorage.getItem('bc-progress') || '{}'); } catch(e) { return {}; } }
+function saveProgress(p){ localStorage.setItem('bc-progress', JSON.stringify(p)); }
+function refreshDock(){
+  const p = loadProgress();
+  const done = steps.filter(s => p[s.dataset.step]).length;
+  const step = steps.find(s => s.dataset.step == currentStep) || steps[0];
+  dockNum.textContent = String(step.dataset.step).padStart(2,'0');
+  dockTitle.textContent = step.dataset.title;
+  dockProg.textContent = done + '/4';
+  dockBar.style.width = (done / 4 * 100) + '%';
+}
+$$('.step-check').forEach(cb => {
+  const p = loadProgress();
+  cb.checked = !!p[cb.dataset.stepCheck];
+  cb.addEventListener('change', () => {
+    const prog = loadProgress();
+    if (cb.checked) prog[cb.dataset.stepCheck] = true; else delete prog[cb.dataset.stepCheck];
+    saveProgress(prog); refreshDock();
+  });
+});
+$('#dock-copy').addEventListener('click', () => {
+  const step = steps.find(s => s.dataset.step == currentStep);
+  if (step) copyText(step.dataset.cmd, 'Step command copied');
+});
+function goToStep(n){
+  currentStep = Math.max(1, Math.min(4, n));
+  const el = document.getElementById('step-' + currentStep);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  refreshDock();
+}
+$('#dock-prev').addEventListener('click', () => goToStep(currentStep - 1));
+$('#dock-next').addEventListener('click', () => goToStep(currentStep + 1));
+// track current step by scroll
+const stepIO = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { currentStep = parseInt(e.target.dataset.step, 10); refreshDock(); } });
+}, { rootMargin: '-40% 0px -50% 0px' });
+steps.forEach(s => stepIO.observe(s));
+refreshDock();
+
+/* ---------- Command palette ---------- */
+const paletteOverlay = $('#palette-overlay'), paletteInput = $('#palette-input'), paletteResults = $('#palette-results');
+const searchIndex = [];
+steps.forEach(s => searchIndex.push({ type:'Step', label: s.dataset.step + '. ' + s.dataset.title, sub: s.dataset.cmd, action: () => goToStep(parseInt(s.dataset.step,10)) }));
+CONFIG_VARS.forEach(v => searchIndex.push({ type:'Setting', label: v.name, sub: v.def + ' — ' + v.desc, action: () => { location.hash = '#step-2'; $('#config-search').value = v.name; renderConfig(); $('#config-search').focus(); } }));
+TEST_SUITES.forEach(t => searchIndex.push({ type:'Test', label: t.label, sub: t.cmd, action: () => { location.hash = '#step-4'; } }));
+ARTICLES.forEach(a => searchIndex.push({ type:'Article', label: a.title, sub: a.dek, action: () => openDrawer(a) }));
+[['Quickstart','./install.sh --dry-run', () => goToStep(1)],
+ ['Build images','sudo docker compose build', () => goToStep(1)],
+ ['Health check','curl -fsS http://127.0.0.1:8081/proxy/health', () => goToStep(4)],
+ ['View repo','https://github.com/infrabrew/basalt_container', () => window.open('https://github.com/infrabrew/basalt_container','_blank')]
+].forEach(c => searchIndex.push({ type:'Command', label: c[0], sub: c[1], action: c[2] }));
+
+let paletteIdx = 0, paletteFiltered = [];
+function fuzzy(q, s){ q = q.toLowerCase(); s = s.toLowerCase(); let i = 0; for (const ch of q) { i = s.indexOf(ch, i); if (i === -1) return false; i++; } return true; }
+function renderPalette(){
+  const q = paletteInput.value.trim();
+  paletteFiltered = q ? searchIndex.filter(x => fuzzy(q, x.label + ' ' + x.sub + ' ' + x.type)) : searchIndex.slice(0, 12);
+  paletteIdx = 0;
+  paletteResults.innerHTML = paletteFiltered.length ? paletteFiltered.map((x, i) => `
+    <button class="w-full text-left px-4 py-2.5 hover:bg-line/5 flex items-center gap-3 ${i===0?'bg-line/5':''}" data-idx="${i}" role="option">
+      <span class="text-[9px] uppercase tracking-widest text-muted w-14 shrink-0">${esc(x.type)}</span>
+      <span class="flex-1 min-w-0">
+        <span class="block text-sm truncate">${esc(x.label)}</span>
+        <span class="block text-[11px] text-muted truncate font-mono">${esc(x.sub)}</span>
+      </span>
+    </button>`).join('') : '<div class="px-4 py-6 text-sm text-muted text-center">No results</div>';
+  $$('#palette-results [data-idx]').forEach(b => b.addEventListener('click', () => { paletteFiltered[parseInt(b.dataset.idx,10)].action(); closePalette(); }));
+}
+function openPalette(){ paletteOverlay.classList.remove('opacity-0','pointer-events-none'); paletteInput.value=''; renderPalette(); setTimeout(()=>paletteInput.focus(), 50); }
+function closePalette(){ paletteOverlay.classList.add('opacity-0','pointer-events-none'); }
+$('#palette-btn').addEventListener('click', openPalette);
+paletteOverlay.addEventListener('click', (e) => { if (e.target === paletteOverlay) closePalette(); });
+paletteInput.addEventListener('input', renderPalette);
+paletteInput.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') { e.preventDefault(); paletteIdx = Math.min(paletteIdx+1, paletteFiltered.length-1); highlightPalette(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); paletteIdx = Math.max(paletteIdx-1, 0); highlightPalette(); }
+  else if (e.key === 'Enter') { e.preventDefault(); if (paletteFiltered[paletteIdx]) { paletteFiltered[paletteIdx].action(); closePalette(); } }
+});
+function highlightPalette(){
+  $$('#palette-results [data-idx]').forEach((b, i) => b.classList.toggle('bg-line/5', i === paletteIdx));
+  const el = $('#palette-results [data-idx="' + paletteIdx + '"]');
+  if (el) el.scrollIntoView({ block: 'nearest' });
+}
+
+/* ---------- Global keyboard ---------- */
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); }
+  if (e.key === 'Escape') {
+    if (!paletteOverlay.classList.contains('opacity-0')) closePalette();
+    else if (!drawer.classList.contains('translate-x-full')) closeDrawer();
+  }
+});
+</script>
+</body>
+</html>
