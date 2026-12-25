@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --reading-font-size: 18px;
+  --reading-font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+/* Safety net: no page-level horizontal scroll on any screen size. Wide
+   content scrolls inside its own container instead (tables, code, math). */
+html, body { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body {
+  @apply bg-paper text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+html.sepia body { background: #f4ecd8; color: #433422; }
+html.sepia .bg-white { background-color: #fbf6e9 !important; }
+html.sepia .dark\:bg-zinc-900 { background-color: #fbf6e9 !important; }
+
+.glass {
+  background: rgba(250, 249, 246, 0.9);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+.dark .glass {
+  background: rgba(24, 24, 27, 0.9);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+}
+html.sepia .glass { background: rgba(244, 236, 216, 0.94); }
+
+/* ---------- Transformed Wikipedia article ---------- */
+.wiki-article {
+  font-family: var(--reading-font-family);
+  font-size: var(--reading-font-size);
+  line-height: 1.72;
+  max-width: 68ch;
+  overflow-wrap: break-word;
+}
+.wiki-article > * + * { margin-top: 1em; }
+/* Every injected image is capped at the column width — bare <img> tags
+   with fixed width attributes (maps, logos, infobox-adjacent art) must
+   never force the page wider than the viewport. */
+.wiki-article img { max-width: 100%; height: auto; }
+.wiki-article .nowrap { white-space: normal; }
+.wiki-article pre { overflow-x: auto; max-width: 100%; }
+.wiki-article p { margin: 0; }
+.wiki-article h2 {
+  font-family: inherit;
+  font-size: 1.55em;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 2.2em;
+  margin-bottom: 0.6em;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+.wiki-article h3 { font-size: 1.25em; font-weight: 600; margin-top: 1.8em; margin-bottom: 0.5em; }
+.wiki-article h4 { font-size: 1.1em; font-weight: 600; margin-top: 1.5em; }
+.dark .wiki-article h2 { border-bottom-color: rgba(255, 255, 255, 0.1); }
+.wiki-article a { color: #b45309; text-decoration: none; }
+.wiki-article a:hover { text-decoration: underline; }
+.dark .wiki-article a { color: #fbbf24; }
+.wiki-article ul, .wiki-article ol { padding-left: 1.4em; }
+.wiki-article ul { list-style: disc; }
+.wiki-article ol { list-style: decimal; }
+.wiki-article li { margin: 0.3em 0; }
+.wiki-article li > ul, .wiki-article li > ol { margin-top: 0.3em; }
+.wiki-article blockquote {
+  border-left: 3px solid #f59e0b;
+  padding-left: 1em;
+  margin-left: 0;
+  font-style: italic;
+  color: inherit;
+  opacity: 0.9;
+}
+.wiki-article figure.wiki-figure, .wiki-article .thumb.wiki-figure {
+  margin: 1.6em 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.03);
+}
+.dark .wiki-article figure.wiki-figure, .dark .wiki-article .thumb.wiki-figure { background: rgba(255, 255, 255, 0.04); }
+.wiki-article figure img, .wiki-article .thumb img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.wiki-article figcaption, .wiki-article .thumbcaption {
+  padding: 0.6em 0.9em;
+  font-size: 0.82em;
+  line-height: 1.5;
+  color: #71717a;
+}
+.dark .wiki-article figcaption, .dark .wiki-article .thumbcaption { color: #a1a1aa; }
+.wiki-article img[data-lightbox] { cursor: zoom-in; }
+.wiki-article .wiki-hatnote {
+  border-radius: 0.9rem;
+  background: rgba(245, 158, 11, 0.1);
+  padding: 0.7em 1em;
+  font-size: 0.9em;
+}
+.wiki-article .wiki-table-wrap {
+  margin: 1.5em 0;
+  overflow-x: auto;
+  border-radius: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+.dark .wiki-article .wiki-table-wrap { border-color: rgba(255, 255, 255, 0.1); }
+.wiki-article table.wiki-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85em;
+  line-height: 1.5;
+}
+.wiki-article table.wiki-table th, .wiki-article table.wiki-table td {
+  padding: 0.55em 0.8em;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  text-align: left;
+  vertical-align: top;
+}
+.dark .wiki-article table.wiki-table th, .dark .wiki-article table.wiki-table td { border-bottom-color: rgba(255, 255, 255, 0.08); }
+.wiki-article table.wiki-table tbody tr:nth-child(even) { background: rgba(0, 0, 0, 0.025); }
+.dark .wiki-article table.wiki-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+.wiki-article table.wiki-table th { font-weight: 600; }
+.wiki-article sup.reference a { color: #b45309; font-size: 0.72em; }
+.wiki-article sup.reference { line-height: 0; }
+.wiki-article ol.references { font-size: 0.82em; line-height: 1.6; }
+.wiki-article .wiki-ref { margin: 0.4em 0; }
+.wiki-article .wiki-math { overflow-x: auto; }
+.wiki-article hr { border: 0; border-top: 1px solid rgba(0, 0, 0, 0.1); margin: 2em 0; }
+.dark .wiki-article hr { border-top-color: rgba(255, 255, 255, 0.12); }
+.wiki-article .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; }
+.wiki-article .gallerybox { border-radius: 1rem; overflow: hidden; }
+
+/* Infobox (restyled in rails) */
+.infobox {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 1rem;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.dark .infobox { border-color: rgba(255, 255, 255, 0.1); }
+.infobox th, .infobox td { padding: 0.45em 0.7em; vertical-align: top; }
+.infobox .infobox-title { background: rgba(0, 0, 0, 0.04); font-weight: 600; }
+.dark .infobox .infobox-title { background: rgba(255, 255, 255, 0.06); }
+.infobox .infobox-image img { max-width: 100%; height: auto; }
+.infobox a { color: #b45309; }
+.dark .infobox a { color: #fbbf24; }
+
+::selection { background: rgba(245, 158, 11, 0.3); }

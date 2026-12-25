@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WikiLens — Wikipedia, beautifully read</title>
+<meta name="description" content="WikiLens turns live Wikipedia into a distraction-free reading experience: instant Cmd+K search, sticky structure rails, hover previews, and your own themes." />
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: rgba(255, 255, 255, 0.045);
+    --surface-strong: rgba(255, 255, 255, 0.08);
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #f5f5f7;
+    --muted: #a1a1aa;
+    --accent: #f59e0b;
+    --accent-soft: rgba(245, 158, 11, 0.14);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { overflow-x: hidden; max-width: 100%; }
+  html { scroll-behavior: auto; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::-moz-selection { background: var(--accent); color: #0a0a0c; }
+  ::selection { background: var(--accent); color: #0a0a0c; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  #scene {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none;
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background: radial-gradient(ellipse 90% 70% at 50% 40%, transparent 40%, rgba(10,10,12,0.55) 100%);
+  }
+  .content { position: relative; z-index: 2; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px clamp(20px, 4vw, 48px);
+    background: linear-gradient(to bottom, rgba(10,10,12,0.75), transparent);
+  }
+  .wordmark { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 700; letter-spacing: -0.02em; text-decoration: none; color: var(--text); }
+  .wordmark em { font-style: normal; color: var(--accent); }
+  .topbar .cta {
+    padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--surface); backdrop-filter: blur(12px); font-size: 14px; font-weight: 600;
+    transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .topbar .cta:hover { background: var(--surface-strong); transform: translateY(-1px); }
+
+  /* ---------- Chapter rail ---------- */
+  .rail {
+    position: fixed; right: clamp(12px, 2.5vw, 32px); top: 50%; transform: translateY(-50%);
+    z-index: 30; display: flex; flex-direction: column; gap: 14px; align-items: center;
+  }
+  .rail button {
+    width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,0.25);
+    transition: all 0.35s var(--ease); position: relative;
+  }
+  .rail button.active { background: var(--accent); transform: scale(1.5); box-shadow: 0 0 12px rgba(245,158,11,0.6); }
+  .rail button:hover { background: rgba(255,255,255,0.7); }
+  .rail .rail-label {
+    position: absolute; right: 22px; top: 50%; transform: translateY(-50%) translateX(6px);
+    font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+    opacity: 0; pointer-events: none; white-space: nowrap; transition: all 0.3s var(--ease);
+  }
+  .rail button:hover .rail-label, .rail button.active .rail-label { opacity: 1; transform: translateY(-50%) translateX(0); color: var(--text); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 24px 80px;
+  }
+  .hero .eyebrow {
+    font-size: 13px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--accent);
+    font-weight: 700; margin-bottom: 22px;
+  }
+  .hero h1 {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600;
+    font-size: clamp(56px, 11vw, 128px); line-height: 0.95; letter-spacing: -0.03em;
+  }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .tagline {
+    margin-top: 26px; font-size: clamp(17px, 2.4vw, 22px); line-height: 1.55; color: var(--muted);
+    max-width: 560px;
+  }
+  .hero .tagline strong { color: var(--text); font-weight: 600; }
+  .scroll-cue {
+    margin-top: 64px; display: flex; flex-direction: column; align-items: center; gap: 12px;
+    color: var(--muted); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase;
+  }
+  .scroll-cue .track { width: 1px; height: 52px; background: var(--line); position: relative; overflow: hidden; }
+  .scroll-cue .track::after {
+    content: ""; position: absolute; left: 0; top: -40%; width: 100%; height: 40%;
+    background: var(--accent); animation: cueDrop 2.2s var(--ease) infinite;
+  }
+  @keyframes cueDrop { 0% { top: -40%; } 60%, 100% { top: 110%; } }
+
+  /* ---------- Chapters ---------- */
+  .chapter {
+    min-height: 100svh; display: flex; align-items: center; justify-content: center;
+    padding: clamp(80px, 12vh, 140px) clamp(20px, 5vw, 64px);
+  }
+  .chapter-inner {
+    width: 100%; max-width: 1160px; min-width: 0;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: clamp(32px, 5vw, 72px); align-items: center;
+  }
+  .chapter-inner > * { min-width: 0; }
+  .chapter.flip .chapter-inner { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .chapter.flip .chapter-copy { order: 2; }
+  .chapter-copy .kicker {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase; color: var(--accent);
+    margin-bottom: 16px;
+  }
+  .chapter-copy h2 {
+    font-family: Georgia, "Times New Roman", serif; font-weight: 600;
+    font-size: clamp(34px, 4.6vw, 54px); line-height: 1.05; letter-spacing: -0.02em;
+  }
+  .chapter-copy p { margin-top: 18px; font-size: 17px; line-height: 1.65; color: var(--muted); max-width: 46ch; }
+  .chapter-copy p strong { color: var(--text); font-weight: 600; }
+  .chapter-copy .try-it {
+    margin-top: 26px; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: var(--accent);
+  }
+  .chapter-copy .try-it::after { content: "→"; transition: transform 0.3s var(--ease); }
+  .chapter-copy:hover .try-it::after { transform: translateX(4px); }
+
+  /* ---------- Explainer widgets ---------- */
+  .widget {
+    background: rgba(20, 20, 24, 0.72); border: 1px solid var(--line); border-radius: 24px;
+    padding: clamp(18px, 2.5vw, 28px); backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+  }
+  .widget .widget-title {
+    font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .widget .widget-title .live-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); letter-spacing: 0.1em; }
+  .widget .widget-title .live-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.8); } }
+
+  /* Search explainer */
+  .search-box {
+    display: flex; align-items: center; gap: 10px; padding: 13px 16px;
+    border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.04);
+    transition: border-color 0.25s var(--ease);
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box input { flex: 1; background: none; border: none; outline: none; font-size: 16px; min-width: 0; }
+  .search-box kbd { font-size: 11px; border: 1px solid var(--line); border-radius: 6px; padding: 2px 7px; color: var(--muted); }
+  .suggestions { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .suggestion {
+    display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 12px;
+    border-radius: 12px; transition: background 0.2s var(--ease);
+  }
+  .suggestion:hover, .suggestion.active { background: var(--surface-strong); }
+  .suggestion .thumb {
+    width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+    display: grid; place-items: center; font-family: Georgia, serif; font-weight: 700; font-size: 18px; color: rgba(255,255,255,0.9);
+  }
+  .suggestion .meta { min-width: 0; }
+  .suggestion .meta b { display: block; font-size: 15px; font-weight: 600; }
+  .suggestion .meta span { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-result {
+    margin-top: 14px; padding: 16px; border-radius: 14px; background: var(--accent-soft);
+    border: 1px solid rgba(245,158,11,0.35); display: none;
+  }
+  .search-result.show { display: block; animation: rise 0.4s var(--ease); }
+  .search-result b { font-family: Georgia, serif; font-size: 19px; }
+  .search-result p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--muted); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Reading explainer */
+  .reader-preview {
+    border-radius: 14px; padding: 22px; transition: background 0.4s var(--ease), color 0.4s var(--ease);
+    background: #f5f5f7; color: #1a1a1e;
+  }
+  .reader-preview.dark { background: #17171b; color: #f5f5f7; }
+  .reader-preview.sepia { background: #f4ecd8; color: #43342a; }
+  .reader-preview h4 { font-family: Georgia, serif; font-size: 1.5em; font-weight: 600; margin-bottom: 10px; }
+  .reader-preview p { line-height: 1.7; }
+  .reader-controls { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; align-items: center; }
+  .reader-controls label { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; flex-direction: column; gap: 8px; }
+  .theme-seg { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .theme-seg button { padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--muted); transition: all 0.25s var(--ease); }
+  .theme-seg button.on { background: var(--accent); color: #0a0a0c; }
+  .reader-controls input[type="range"] { accent-color: var(--accent); width: 130px; }
+  .reader-controls select {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 14px;
+  }
+  .progress-line { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.1); margin-top: 18px; overflow: hidden; }
+  .progress-line i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 99px; transition: width 0.4s var(--ease); }
+
+  /* Rails explainer */
+  .mini-article { display: flex; gap: 14px; align-items: flex-start; }
+  .mini-toc { width: 150px; flex-shrink: 0; position: sticky; top: 0; }
+  .mini-toc button {
+    display: block; width: 100%; text-align: left; padding: 7px 10px; border-radius: 8px;
+    font-size: 12.5px; color: var(--muted); border-left: 2px solid transparent; transition: all 0.25s var(--ease);
+  }
+  .mini-toc button:hover { color: var(--text); }
+  .mini-toc button.on { color: var(--accent); border-left-color: var(--accent); background: var(--accent-soft); }
+  .mini-body { flex: 1; min-width: 0; height: 300px; overflow-y: auto; position: relative; padding-right: 6px; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent; }
+  .mini-body h5 { font-family: Georgia, serif; font-size: 20px; margin: 18px 0 8px; }
+  .mini-body h5:first-child { margin-top: 0; }
+  .mini-body p { font-size: 14px; line-height: 1.7; color: var(--muted); }
+  .mini-infobox {
+    width: 130px; flex-shrink: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px;
+    background: rgba(255,255,255,0.03); position: sticky; top: 0;
+  }
+  .mini-infobox .flag { height: 56px; border-radius: 8px; background: linear-gradient(135deg, #a51931 0 50%, #2d69a0 50% 100%); margin-bottom: 10px; }
+  .mini-infobox b { font-size: 13px; display: block; margin-bottom: 8px; }
+  .mini-infobox dl { font-size: 12px; line-height: 1.9; color: var(--muted); }
+  .mini-infobox dt { color: var(--text); font-weight: 600; }
+
+  /* Preview / citation explainer */
+  .sample-text { font-size: 16px; line-height: 1.8; position: relative; }
+  .sample-text .plink { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .sample-text sup.cite {
+    color: var(--accent); font-size: 11px; font-weight: 700; cursor: pointer; padding: 1px 3px; border-radius: 4px;
+  }
+  .sample-text sup.cite:hover { background: var(--accent-soft); }
+  .hover-card {
+    position: absolute; z-index: 5; width: 280px; padding: 14px; border-radius: 14px;
+    background: #1c1c21; border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    opacity: 0; transform: translateY(6px); pointer-events: none; transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  }
+  .hover-card.show { opacity: 1; transform: translateY(0); }
+  .hover-card b { font-family: Georgia, serif; font-size: 16px; }
+  .hover-card p { margin-top: 5px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+  .cite-pop {
+    position: absolute; z-index: 5; width: 300px; padding: 14px; border-radius: 14px;
+    background: #1c1c21; border: 1px solid rgba(245,158,11,0.4); box-shadow: 0 18px 50px rgba(0,0,0,0.55);
+    display: none;
+  }
+  .cite-pop.show { display: block; animation: rise 0.3s var(--ease); }
+  .cite-pop .src { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .cite-pop p { font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+
+  /* Saved explainer */
+  .save-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 12px;
+    border: 1px solid transparent; transition: all 0.25s var(--ease);
+  }
+  .save-row:hover { background: var(--surface); }
+  .save-row .tile { width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center; font-family: Georgia, serif; font-weight: 700; font-size: 19px; color: rgba(255,255,255,0.92); }
+  .save-row .t { flex: 1; min-width: 0; }
+  .save-row .t b { display: block; font-size: 15px; }
+  .save-row .t span { font-size: 13px; color: var(--muted); }
+  .save-row .bm {
+    width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid var(--line); font-size: 16px; transition: all 0.25s var(--ease); flex-shrink: 0;
+  }
+  .save-row .bm.on { background: var(--accent); border-color: var(--accent); color: #0a0a0c; }
+  .saved-tray {
+    margin-top: 16px; padding: 14px; border-radius: 14px; border: 1px dashed rgba(245,158,11,0.45);
+    background: var(--accent-soft); min-height: 58px;
+  }
+  .saved-tray .tray-label { font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .saved-tray .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .saved-tray .chip { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,0.08); font-size: 13px; font-weight: 600; animation: rise 0.3s var(--ease); }
+  .saved-tray .empty { font-size: 14px; color: var(--muted); }
+
+  /* ---------- Finale ---------- */
+  .finale {
+    min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 24px 100px;
+  }
+  .finale h2 { font-family: Georgia, serif; font-weight: 600; font-size: clamp(40px, 7vw, 84px); line-height: 1.02; letter-spacing: -0.02em; max-width: 14ch; }
+  .finale p { margin-top: 20px; color: var(--muted); font-size: clamp(16px, 2.2vw, 20px); line-height: 1.6; max-width: 52ch; }
+  .launch-btn {
+    margin-top: 44px; padding: 18px 42px; border-radius: 999px; font-size: 18px; font-weight: 700;
+    background: var(--accent); color: #0a0a0c; box-shadow: 0 16px 50px rgba(245,158,11,0.35);
+    transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .launch-btn:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 22px 60px rgba(245,158,11,0.5); }
+  .launch-btn:active { transform: scale(0.98); }
+  .finale .fine-print { margin-top: 28px; font-size: 13px; color: var(--muted); }
+  /* ---------- Blast-off launch transition ---------- */
+  #blast {
+    position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; display: none;
+  }
+  #blast.active { display: block; }
+  .blast-flash {
+    position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, #fff7e0 0%, #f59e0b 45%, #f5f5f7 100%);
+    opacity: 0;
+  }
+  .speed-line {
+    position: absolute; top: -25%; width: 2px; border-radius: 2px;
+    background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.85), transparent);
+  }
+  .exhaust {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c4 0%, #f59e0b 45%, rgba(234,88,12,0) 75%);
+  }
+  .rocket {
+    position: absolute; left: 50%; bottom: -280px; width: clamp(84px, 12vw, 130px);
+    transform: translateX(-50%); will-change: transform;
+  }
+  .rocket .flame { opacity: 0; transform-origin: 50% 0%; }
+  .rocket .flame.ignited { opacity: 1; animation: flicker 0.09s linear infinite alternate; }
+  @keyframes flicker {
+    from { transform: scale(1, 1) scaleX(1); }
+    to { transform: scale(1.08, 1.22) scaleX(0.92); }
+  }
+  .blast-label {
+    position: absolute; left: 50%; top: 16%; transform: translate(-50%, 10px);
+    font-size: clamp(20px, 4vw, 34px); font-weight: 800; letter-spacing: 0.34em; text-transform: uppercase;
+    color: var(--text); opacity: 0; text-shadow: 0 0 30px rgba(245,158,11,0.8);
+  }
+  .shake { animation: shake 0.12s linear infinite; }
+  @keyframes shake {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(2px, -2px); }
+    50% { transform: translate(-2px, 1px); }
+    75% { transform: translate(1px, 2px); }
+    100% { transform: translate(-1px, -1px); }
+  }
+
+  .reveal { opacity: 0; transform: translateY(28px); }
+  .no-motion .reveal { opacity: 1; transform: none; }
+
+  @media (max-width: 1023px) {
+    .chapter { min-height: 0; align-items: stretch; justify-content: flex-start; padding: 56px 20px; }
+    .chapter-inner, .chapter.flip .chapter-inner { grid-template-columns: minmax(0, 1fr); }
+    .chapter.flip .chapter-copy { order: 0; }
+    .rail { display: none; }
+    .mini-toc { width: 120px; }
+    .mini-infobox { display: none; }
+  }
+  @media (max-width: 560px) {
+    .mini-toc { display: none; }
+    .mini-body { height: 240px; }
+    .hover-card, .cite-pop { position: static; width: 100%; margin-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scroll-cue .track::after { animation: none; }
+    .widget .widget-title .live-dot::before { animation: none; }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+  <script type="module" crossorigin src="/assets/modulepreload-polyfill-B5Qt9EMX.js"></script>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
+
+<header class="topbar">
+  <a class="wordmark" href="/">Wiki<em>Lens</em></a>
+  <button class="cta" data-launch>Open the app</button>
+</header>
+
+<nav class="rail" aria-label="Chapters">
+  <button data-goto="hero" aria-label="Introduction"><span class="rail-label">Introduction</span></button>
+  <button data-goto="ch-search" aria-label="Search"><span class="rail-label">Instant search</span></button>
+  <button data-goto="ch-reading" aria-label="Reading"><span class="rail-label">Read your way</span></button>
+  <button data-goto="ch-rails" aria-label="Structure"><span class="rail-label">Structure rails</span></button>
+  <button data-goto="ch-preview" aria-label="Previews"><span class="rail-label">Hover previews</span></button>
+  <button data-goto="ch-saved" aria-label="Saved"><span class="rail-label">Saved &amp; history</span></button>
+  <button data-goto="finale" aria-label="Launch"><span class="rail-label">Launch</span></button>
+</nav>
+
+<main class="content">
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <p class="eyebrow">Live Wikipedia · Reimagined</p>
+    <h1>Wiki<em>Lens</em></h1>
+    <p class="tagline">Wikipedia, <strong>beautifully read.</strong> Every article, live — with the clutter stripped away and the structure made visible.</p>
+    <div class="scroll-cue" aria-hidden="true"><span>Scroll</span><span class="track"></span></div>
+  </section>
+
+  <!-- CHAPTER 1: SEARCH -->
+  <section class="chapter" id="ch-search">
+    <div class="chapter-inner">
+      <div class="chapter-copy reveal">
+        <p class="kicker">01 · Search</p>
+        <h2>Press ⌘K.<br />Go anywhere.</h2>
+        <p>Search feels instant because it is — <strong>live suggestions with thumbnails</strong> stream in as you type, and arrow keys + Enter take you straight to the article. No waiting room, no results page.</p>
+        <span class="try-it">Try it — type below</span>
+      </div>
+      <div class="widget reveal" data-interactive>
+        <div class="widget-title"><span>⌘K Search</span><span class="live-dot">LIVE</span></div>
+        <div class="search-box">
+          <span aria-hidden="true">⌕</span>
+          <input id="searchInput" type="text" placeholder="Search 6 million articles…" autocomplete="off" aria-label="Search articles" />
+          <kbd>⌘K</kbd>
+        </div>
+        <div class="suggestions" id="suggestions" role="listbox" aria-label="Suggestions"></div>
+        <div class="search-result" id="searchResult" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 2: READING -->
+  <section class="chapter flip" id="ch-reading">
+    <div class="chapter-inner">
+      <div class="chapter-copy reveal">
+        <p class="kicker">02 · Reading</p>
+        <h2>The page<br />adapts to you.</h2>
+        <p><strong>Light, dark, or sepia.</strong> Font size and family, tuned live. Six languages, one tap. Your settings persist — the article is the same, the reading is yours.</p>
+        <span class="try-it">Drag the slider, switch themes</span>
+      </div>
+      <div class="widget reveal" data-interactive>
+        <div class="widget-title"><span>Reader Preview</span><span class="live-dot">LIVE</span></div>
+        <div class="reader-preview" id="readerPreview">
+          <h4 id="readerTitle">Photosynthesis</h4>
+          <p id="readerText">Photosynthesis is a biological process used by plants and other organisms to convert light energy into chemical energy that can later be used for growth and reproduction. In most cases, oxygen is released as a waste product.</p>
+        </div>
+        <div class="reader-controls">
+          <div class="theme-seg" role="group" aria-label="Theme">
+            <button data-theme="light" class="on">Light</button>
+            <button data-theme="dark">Dark</button>
+            <button data-theme="sepia">Sepia</button>
+          </div>
+          <label>Font size <input id="fontRange" type="range" min="14" max="22" value="16" /></label>
+          <label>Language
+            <select id="langSelect" aria-label="Language">
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+            </select>
+          </label>
+        </div>
+        <div class="progress-line" aria-hidden="true"><i id="progressBar"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 3: RAILS -->
+  <section class="chapter" id="ch-rails">
+    <div class="chapter-inner">
+      <div class="chapter-copy reveal">
+        <p class="kicker">03 · Structure</p>
+        <h2>Everything<br />stays in place.</h2>
+        <p>On desktop, the <strong>contents rail and infobox stay pinned</strong> while the article scrolls beneath them. On mobile they become a swipe-down sheet and a collapsible Summary card. Click a section — watch the rail track you.</p>
+        <span class="try-it">Click a section in the rail</span>
+      </div>
+      <div class="widget reveal" data-interactive>
+        <div class="widget-title"><span>Thailand · Structure</span><span class="live-dot">LIVE</span></div>
+        <div class="mini-article">
+          <nav class="mini-toc" id="miniToc" aria-label="Mini contents"></nav>
+          <div class="mini-body" id="miniBody"></div>
+          <aside class="mini-infobox" aria-label="Mini infobox">
+            <div class="flag"></div>
+            <b>Thailand</b>
+            <dl>
+              <dt>Capital</dt><dd>Bangkok</dd>
+              <dt>Population</dt><dd>71.8 million</dd>
+              <dt>Language</dt><dd>Thai</dd>
+              <dt>Currency</dt><dd>Baht</dd>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 4: PREVIEWS -->
+  <section class="chapter flip" id="ch-preview">
+    <div class="chapter-inner">
+      <div class="chapter-copy reveal">
+        <p class="kicker">04 · Context</p>
+        <h2>One hover<br />from context.</h2>
+        <p>Hover any internal link for a <strong>live preview card</strong> — no page reload. Click a citation number for the source. The article stops being a wall of text and becomes a map.</p>
+        <span class="try-it">Hover the link, click the citation</span>
+      </div>
+      <div class="widget reveal" data-interactive>
+        <div class="widget-title"><span>Albert Einstein · Excerpt</span><span class="live-dot">LIVE</span></div>
+        <div class="sample-text" id="sampleText">
+          <p>Albert Einstein was a German-born theoretical physicist who developed the <span class="plink" id="relLink" tabindex="0" role="button" aria-label="Preview: Theory of relativity">theory of relativity</span>, one of the two pillars of modern physics.<sup class="cite" data-cite="1" tabindex="0" role="button" aria-label="Citation 1">1</sup> His work is also known for its influence on the popularization of science and his public campaigns against nuclear weapons.<sup class="cite" data-cite="2" tabindex="0" role="button" aria-label="Citation 2">2</sup></p>
+          <div class="hover-card" id="hoverCard" role="tooltip">
+            <b>Theory of relativity</b>
+            <p>In modern physics, the theory of relativity states that the speed of light in a vacuum is the same for all observers, regardless of their motion.</p>
+          </div>
+          <div class="cite-pop" id="citePop" role="dialog" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTER 5: SAVED -->
+  <section class="chapter" id="ch-saved">
+    <div class="chapter-inner">
+      <div class="chapter-copy reveal">
+        <p class="kicker">05 · Memory</p>
+        <h2>Pick up<br />where you left off.</h2>
+        <p><strong>Bookmarks and history</strong> live in one drawer, saved on your device. Mark a few articles and watch your shelf fill — no account, nothing leaves your browser.</p>
+        <span class="try-it">Tap the bookmark icons</span>
+      </div>
+      <div class="widget reveal" data-interactive>
+        <div class="widget-title"><span>Reading Shelf</span><span class="live-dot">LIVE</span></div>
+        <div id="saveList"></div>
+        <div class="saved-tray">
+          <p class="tray-label">Saved · <span id="savedCount">0</span></p>
+          <div class="chips" id="savedChips"><span class="empty">Nothing saved yet — bookmark an article above.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINALE -->
+  <section class="finale" id="finale">
+    <h2 class="reveal">The encyclopedia,<br />in focus.</h2>
+    <p class="reveal">No clutter. No ads. Just the article — and everything around it, finally in its place.</p>
+    <button class="launch-btn reveal" data-launch>Launch WikiLens</button>
+    <p class="fine-print reveal">Live Wikipedia data · No account · Works on any device</p>
+  </section>
+</main>
+
+<div id="blast" aria-hidden="true">
+  <div class="blast-flash"></div>
+  <p class="blast-label">Blast Off</p>
+  <div class="rocket" id="rocket">
+    <svg viewBox="0 0 120 220" width="100%" aria-hidden="true">
+      <defs>
+        <linearGradient id="flameGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fff7e0" />
+          <stop offset="45%" stop-color="#f59e0b" />
+          <stop offset="100%" stop-color="#ea580c" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#d4d4d8" />
+          <stop offset="45%" stop-color="#f5f5f7" />
+          <stop offset="100%" stop-color="#a1a1aa" />
+        </linearGradient>
+      </defs>
+      <g class="flame">
+        <path d="M60 168 C 74 196, 72 226, 60 252 C 48 226, 46 196, 60 168 Z" fill="url(#flameGrad)" />
+        <path d="M60 168 C 67 188, 66 210, 60 228 C 54 210, 53 188, 60 168 Z" fill="#fff7e0" opacity="0.9" />
+      </g>
+      <path d="M36 132 L 10 192 L 36 180 Z" fill="#f59e0b" />
+      <path d="M84 132 L 110 192 L 84 180 Z" fill="#f59e0b" />
+      <path d="M60 6 C 88 44, 92 108, 84 168 L 36 168 C 28 108, 32 44, 60 6 Z" fill="url(#bodyGrad)" stroke="rgba(255,255,255,0.35)" />
+      <circle cx="60" cy="76" r="15" fill="#0a0a0c" stroke="#f59e0b" stroke-width="3" />
+      <circle cx="55" cy="71" r="4.5" fill="#f5f5f7" opacity="0.85" />
+      <rect x="36" y="150" width="48" height="8" fill="#f59e0b" />
+    </svg>
+  </div>
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+
+<script type="module" src="/landing.js"></script>
+</body>
+</html>
